@@ -1,4 +1,15 @@
 
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -255,7 +266,38 @@ label{font-size:13px;color:var(--muted)}
 
       <section class="page" id="page-settings">
         <div class="card">
-          <h2>⚙️ Налаштування</h2>
+          <h2>🎨 Оформлення додатку</h2>
+          <p>Обери готову тему або створи власний колір фону. Зміни застосовуються до всього інтерфейсу й автоматично зберігаються на цьому пристрої.</p>
+          <label for="themeSelect">Готові теми</label>
+          <select id="themeSelect" class="theme-select" onchange="selectTheme(this.value)">
+            <option value="dark">🌑 Класична темна</option>
+            <option value="light">☀️ Світла</option>
+            <option value="ocean">🌊 Океан</option>
+            <option value="purple">💜 Фіолетова</option>
+            <option value="forest">🌲 Лісова</option>
+            <option value="sunset">🌅 Захід сонця</option>
+          </select>
+          <div class="theme-preview-grid" id="themePreviewGrid">
+            <button type="button" class="theme-preview" data-theme="dark" onclick="selectTheme('dark')"><span class="theme-dot" style="background:#090b10"></span>Темна</button>
+            <button type="button" class="theme-preview" data-theme="light" onclick="selectTheme('light')"><span class="theme-dot" style="background:#eef1f5"></span>Світла</button>
+            <button type="button" class="theme-preview" data-theme="ocean" onclick="selectTheme('ocean')"><span class="theme-dot" style="background:#071c2b"></span>Океан</button>
+            <button type="button" class="theme-preview" data-theme="purple" onclick="selectTheme('purple')"><span class="theme-dot" style="background:#1b1029"></span>Фіолетова</button>
+            <button type="button" class="theme-preview" data-theme="forest" onclick="selectTheme('forest')"><span class="theme-dot" style="background:#102219"></span>Лісова</button>
+            <button type="button" class="theme-preview" data-theme="sunset" onclick="selectTheme('sunset')"><span class="theme-dot" style="background:#2a1712"></span>Захід сонця</button>
+          </div>
+          <hr style="border-color:var(--border);margin:22px 0">
+          <h3>🖌️ Власний колір фону</h3>
+          <p class="muted">Вибери будь-який HEX-колір — інші елементи підлаштуються автоматично.</p>
+          <div class="custom-color-row">
+            <input type="color" id="customBgColor" value="#080808" aria-label="Вибрати колір фону" oninput="previewCustomTheme(this.value)">
+            <input type="text" id="customBgHex" value="#080808" maxlength="7" placeholder="#080808" aria-label="HEX-код кольору" oninput="previewCustomHex(this.value)">
+          </div>
+          <button class="action" type="button" onclick="saveCustomTheme()">Застосувати власний колір</button>
+          <button class="secondary" type="button" onclick="resetTheme()" style="margin-left:8px">Скинути до стандартної</button>
+          <div id="themeNotice" class="notice" aria-live="polite">Тема зберігається автоматично у браузері.</div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h2>⚙️ Акаунт</h2>
           <p>Акаунт: <span id="settingsEmail"></span></p>
           <button class="danger" onclick="logout()">Вийти з акаунта</button>
         </div>
@@ -725,6 +767,36 @@ startApp();
 .gift-card h3{margin:8px 0 5px}
 .gift-card p{font-size:13px}
 @media(max-width:760px){.two-col,.chat-layout{grid-template-columns:1fr}.chat-messages{height:280px}.form-row>*{min-width:100%}}
+
+/* Глобальні кольори тем */
+.sidebar{background:var(--sidebar-bg)!important}
+.nav button:hover,.nav button.active{background:var(--hover-bg)!important;color:var(--text)!important}
+.nav button.active{box-shadow:inset 3px 0 var(--accent)!important}
+.brand,.auth-card h1{color:var(--text)!important}
+.hero{background:linear-gradient(120deg,var(--hero-a),var(--hero-b))!important;border-color:var(--border)!important}
+.hero p{color:var(--muted)!important}
+.action{background:var(--accent)!important;color:var(--accent-text)!important}
+.action:hover{filter:brightness(1.08)}
+.secondary{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--border)!important}
+.danger{background:var(--danger-bg)!important;color:#fff!important}
+input,textarea,select,.inline-input{background:var(--input-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
+.notice,.empty-state{background:var(--notice-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+.avatar{background:var(--panel2)!important;border-color:var(--accent)!important}
+.stat{color:var(--accent)!important}
+.user-chip,.card,.auth-card,.item-card,.gift-card,.balance-card{background:var(--panel)!important;border-color:var(--border)!important;color:var(--text)!important}
+.pill{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--border)!important}
+.message-bubble{background:var(--panel2)!important;color:var(--text)!important}
+.message-bubble.mine{background:var(--accent)!important;color:var(--accent-text)!important}
+.theme-select{margin-top:7px}
+.theme-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.theme-preview{display:flex;align-items:center;gap:9px;padding:12px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:11px;text-align:left}
+.theme-preview.selected{outline:2px solid var(--accent);border-color:var(--accent)}
+.theme-dot{width:22px;height:22px;border-radius:50%;border:1px solid #888;flex-shrink:0}
+.custom-color-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}
+.custom-color-row input[type=color]{height:48px;padding:4px;cursor:pointer}
+.custom-color-row input[type=text]{text-transform:uppercase}
+@media(max-width:520px){.theme-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.custom-color-row{grid-template-columns:60px minmax(0,1fr)}}
 </style>
 
 <script>
@@ -775,9 +847,20 @@ function installMarkup(){
   if(admin&&!$id('adminGrantCard')){
     const card=make('div','card');card.id='adminGrantCard';card.style.marginTop='18px';
     card.append(make('h3','','⚡ Видати Potuzhny'),make('p','muted','Видача валюти користувачу через захищену серверну функцію.'));
-    const uid=field('grantUserId','ID користувача (UUID)');const amount=field('grantAmount','Кількість Potuzhny','number');amount.min='1';amount.max='10000';
+    const uidSearch=field('grantUserSearch','Знайти користувача за ім’ям або логіном');
+    const uidResults=make('div','item-list');uidResults.id='grantUserResults';
+    uidSearch.addEventListener('input',debounce(()=>{
+      $id('grantUserId').value='';
+      searchUsers(uidSearch.value,'grantUserResults',u=>{
+        $id('grantUserId').value=u.id;
+        uidSearch.value=(u.username?'@'+u.username+' — ':'')+(u.display_name||'Користувач');
+        uidResults.replaceChildren(make('div','muted','Користувача обрано.'));
+      });
+    },350));
+    const uid=field('grantUserId','UUID обраного користувача');
+    const amount=field('grantAmount','Кількість Potuzhny','number');amount.min='1';amount.max='10000';
     const reason=field('grantReason','Причина нагороди');
-    card.append(uid,amount,reason,button('Видати валюту',grantCurrency,'action'),make('div','notice',''));card.lastChild.id='grantNotice';admin.append(card);
+    card.append(uidSearch,uidResults,uid,amount,reason,button('Видати валюту',grantCurrency,'action'),make('div','notice',''));card.lastChild.id='grantNotice';admin.append(card);
   }
 }
 
@@ -807,7 +890,7 @@ function buildCommunitiesPage(){
  grid.append(list,detail);wrap.append(grid);return wrap;
 }
 function buildGiftsPage(){const wrap=make('div');const hero=make('div','hero');hero.append(make('h2','','🎁 Магазин подарунків'),make('p','','Обери подарунок і надішли його іншому користувачу.'));wrap.append(hero);
- const form=make('div','card');form.append(make('h3','','Кому подаруємо?'));const recipient=field('giftRecipient','ID користувача (UUID) або вибери зі знайдених');const search=field('giftUserSearch','Знайти користувача за ім’ям або логіном');const results=make('div','item-list');results.id='giftUserResults';search.addEventListener('input',debounce(()=>searchUsers(search.value,'giftUserResults',u=>{recipient.value=u.id;}),350));
+ const form=make('div','card');form.append(make('h3','','Кому подаруємо?'));const recipient=field('giftRecipient','UUID обраного отримувача');const search=field('giftUserSearch','Знайти користувача за ім’ям або логіном');const results=make('div','item-list');results.id='giftUserResults';search.addEventListener('input',debounce(()=>{recipient.value='';searchUsers(search.value,'giftUserResults',u=>{recipient.value=u.id;search.value=(u.username?'@'+u.username+' — ':'')+(u.display_name||'Користувач');results.replaceChildren(make('div','muted','Отримувача обрано.'));});},350));
  const msg=field('giftMessage','Побажання до подарунка');form.append(search,results,recipient,msg);wrap.append(form);
  const store=make('div','card');store.style.marginTop='16px';store.append(make('h3','','Доступні подарунки'));const grid=make('div','gift-grid');grid.id='giftStore';store.append(grid);wrap.append(store);return wrap;}
 function buildRewardsPage(){const wrap=make('div');const hero=make('div','hero');hero.append(make('h2','','⚡ Гаманець Potuzhny'),make('p','','Збирай внутрішню валюту та використовуй її для подарунків.'));wrap.append(hero);
@@ -848,7 +931,28 @@ window.go=function(page,button){oldGo(page,button);if(page==='gifts')$id('pageTi
 window.loadProfile=async function(user){await oldLoadProfile(user);if(currentUser){await afterLogin();}};
 window.createCommunity=createCommunity;window.loadCommunities=loadCommunities;window.loadConversations=loadConversations;window.sendMessage=sendMessage;window.claimBonus=claimBonus;window.grantCurrency=grantCurrency;
 
+const THEME_KEY='potuzhnyi_theme_v1';
+const THEME_PRESETS={
+ dark:{bg:'#080808',panel:'#141414',panel2:'#202020',sidebar:'#101010',text:'#f5f5f5',muted:'#a1a1a1',border:'#303030',accent:'#ffffff',accentText:'#101010',heroA:'#242424',heroB:'#111111',input:'#0b0b0b',notice:'#242424',hover:'#292929',danger:'#555555'},
+ light:{bg:'#eef1f5',panel:'#ffffff',panel2:'#e2e7ee',sidebar:'#ffffff',text:'#202633',muted:'#687386',border:'#cbd3df',accent:'#315fbd',accentText:'#ffffff',heroA:'#dce7fa',heroB:'#f7f9fc',input:'#ffffff',notice:'#e4eaf3',hover:'#e5ebf5',danger:'#b94343'},
+ ocean:{bg:'#071c2b',panel:'#0d2a3d',panel2:'#14394f',sidebar:'#092437',text:'#e8f7ff',muted:'#9bbdce',border:'#24516a',accent:'#36b9d8',accentText:'#06202b',heroA:'#164b66',heroB:'#0b2639',input:'#092234',notice:'#12364b',hover:'#17445b',danger:'#a94350'},
+ purple:{bg:'#160d22',panel:'#241532',panel2:'#342044',sidebar:'#1d102b',text:'#f7edff',muted:'#c0a9d0',border:'#503765',accent:'#c084fc',accentText:'#241032',heroA:'#48265c',heroB:'#21132f',input:'#1b1028',notice:'#352044',hover:'#3a244c',danger:'#a33d64'},
+ forest:{bg:'#0d1b13',panel:'#17291e',panel2:'#223a2b',sidebar:'#102218',text:'#eff9f0',muted:'#a8c2ad',border:'#365542',accent:'#77d69a',accentText:'#102319',heroA:'#28533a',heroB:'#14281c',input:'#102017',notice:'#203a29',hover:'#294632',danger:'#a44747'},
+ sunset:{bg:'#24130f',panel:'#352019',panel2:'#4a2b20',sidebar:'#2c1813',text:'#fff2e9',muted:'#d2aa98',border:'#674334',accent:'#ffad70',accentText:'#3a1d11',heroA:'#713b2b',heroB:'#2b1914',input:'#2b1813',notice:'#492a20',hover:'#583225',danger:'#a84343'}
+};
+function setThemeVars(t){const r=document.documentElement.style;const map={bg:'--bg',panel:'--panel',panel2:'--panel2',sidebar:'--sidebar-bg',text:'--text',muted:'--muted',border:'--border',accent:'--accent',accentText:'--accent-text',heroA:'--hero-a',heroB:'--hero-b',input:'--input-bg',notice:'--notice-bg',hover:'--hover-bg',danger:'--danger-bg'};Object.entries(map).forEach(([k,v])=>r.setProperty(v,t[k]));r.setProperty('--green',t.accent);r.setProperty('--green2',t.accent);}
+function updateThemeControls(mode,hex){const sel=$id('themeSelect'),color=$id('customBgColor'),text=$id('customBgHex');if(sel)sel.value=mode;if(color&&hex)color.value=hex;if(text&&hex)text.value=hex.toUpperCase();document.querySelectorAll('.theme-preview').forEach(b=>b.classList.toggle('selected',b.dataset.theme===mode));}
+function applyThemeFromStorage(){let saved;try{saved=JSON.parse(localStorage.getItem(THEME_KEY)||'null')}catch(e){}if(saved?.mode==='custom'&&/^#[0-9a-fA-F]{6}$/.test(saved.hex||'')){applyCustomTheme(saved.hex,false);return;}const mode=THEME_PRESETS[saved?.mode]?saved.mode:'dark';setThemeVars(THEME_PRESETS[mode]);updateThemeControls(mode,'#080808');}
+function selectTheme(mode){if(!THEME_PRESETS[mode])return;setThemeVars(THEME_PRESETS[mode]);try{localStorage.setItem(THEME_KEY,JSON.stringify({mode}));}catch(e){}updateThemeControls(mode,'#080808');notice('themeNotice','Тему «'+({dark:'Класична темна',light:'Світла',ocean:'Океан',purple:'Фіолетова',forest:'Лісова',sunset:'Захід сонця'}[mode])+'» застосовано й збережено.');}
+function applyCustomTheme(hex,save=true){if(!/^#[0-9a-fA-F]{6}$/.test(hex))return false;const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,brightness=(r*299+g*587+b*114)/1000;const light=brightness>155;const base={bg:hex,panel:`color-mix(in srgb, ${hex} 86%, ${light?'black':'white'})`,panel2:`color-mix(in srgb, ${hex} 75%, ${light?'black':'white'})`,sidebar:`color-mix(in srgb, ${hex} 91%, ${light?'black':'white'})`,text:light?'#202633':'#f7f7f7',muted:light?'#596273':'#b9b9b9',border:`color-mix(in srgb, ${hex} 65%, ${light?'black':'white'})`,accent:light?'#315fbd':'#ffffff',accentText:light?'#ffffff':'#151515',heroA:`color-mix(in srgb, ${hex} 70%, ${light?'black':'white'})`,heroB:hex,input:`color-mix(in srgb, ${hex} 92%, ${light?'white':'black'})`,notice:`color-mix(in srgb, ${hex} 78%, ${light?'black':'white'})`,hover:`color-mix(in srgb, ${hex} 68%, ${light?'black':'white'})`,danger:'#7b3e3e'};setThemeVars(base);updateThemeControls('custom',hex);if(save){try{localStorage.setItem(THEME_KEY,JSON.stringify({mode:'custom',hex}));}catch(e){}}return true;}
+function previewCustomTheme(hex){const text=$id('customBgHex');if(text)text.value=hex.toUpperCase();applyCustomTheme(hex,false);}
+function previewCustomHex(hex){if(/^#[0-9a-fA-F]{6}$/.test(hex)){const color=$id('customBgColor');if(color)color.value=hex;applyCustomTheme(hex,false);}}
+function saveCustomTheme(){const hex=($id('customBgHex')?.value||'').trim();if(!applyCustomTheme(hex,true)){notice('themeNotice','Введи коректний HEX-код у форматі #RRGGBB, наприклад #245A8D.',true);return;}notice('themeNotice','Власний колір фону застосовано й збережено!');}
+function resetTheme(){selectTheme('dark');}
+window.selectTheme=selectTheme;window.previewCustomTheme=previewCustomTheme;window.previewCustomHex=previewCustomHex;window.saveCustomTheme=saveCustomTheme;window.resetTheme=resetTheme;
+
 installMarkup();
+applyThemeFromStorage();
 })();
 </script>
 
