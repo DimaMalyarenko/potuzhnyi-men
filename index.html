@@ -1,15 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -393,7 +381,7 @@ async function submitAuth(){
   try{
     if(forgotMode){
       if(!email){authMessage('Введи свою електронну пошту.');return;}
-      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:APP_URL});
+      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:APP_URL+'?flow=recovery'});
       if(error)throw error;
       authMessage('Якщо для цієї адреси існує акаунт, ми надіслали лист із посиланням для відновлення пароля. Перевір пошту та папку «Спам».');
       return;
@@ -403,10 +391,22 @@ async function submitAuth(){
       const confirmPassword=$('confirmPasswordInput').value;
       if(password.length<6){authMessage('Новий пароль має містити щонайменше 6 символів.');return;}
       if(password!==confirmPassword){authMessage('Паролі не збігаються. Перевір їх ще раз.');return;}
-      const {data,error}=await db.auth.updateUser({password});
-      if(error)throw error;
-      if(data.user)await loadProfile(data.user);
-      else{showLoginMode();authMessage('Пароль змінено. Тепер увійди з новим паролем.');}
+      const {error:updateError}=await db.auth.updateUser({password});
+      if(updateError)throw updateError;
+
+      // Після зміни пароля завершуємо recovery-сесію та повертаємо до входу.
+      const {error:signOutError}=await db.auth.signOut();
+      if(signOutError)console.warn('Не вдалося завершити recovery-сесію:',signOutError.message);
+
+      currentUser=null;
+      currentProfile=null;
+      recoveryMode=false;
+      recoveryFlowActive=false;
+      window.history.replaceState({},document.title,APP_URL);
+      $('appScreen').classList.add('hidden');
+      $('authScreen').classList.remove('hidden');
+      showLoginMode();
+      authMessage('✅ Пароль успішно змінено! Тепер увійди з новим паролем.');
       return;
     }
 
@@ -421,7 +421,12 @@ async function submitAuth(){
         authMessage('Логін: 3–24 символи, латинські літери, цифри та _.');return;
       }
       const {data,error}=await db.auth.signUp({
-        email,password,options:{data:{display_name:name,username}}
+        email,
+        password,
+        options:{
+          emailRedirectTo:APP_URL,
+          data:{display_name:name,username}
+        }
       });
       if(error)throw error;
       if(data.session)await loadProfile(data.user);
@@ -716,17 +721,53 @@ async function logout(){
   showLoginMode();
 }
 
+let recoveryFlowActive=false;
+
+function isRecoveryUrl(){
+  const params=new URLSearchParams(window.location.search);
+  return params.get('flow')==='recovery' ||
+    params.get('type')==='recovery' ||
+    window.location.hash.includes('type=recovery');
+}
+
 async function startApp(){
+  // Перевіряємо recovery-посилання ДО звичайного входу в застосунок.
+  recoveryFlowActive=isRecoveryUrl();
+  if(recoveryFlowActive){
+    $('appScreen').classList.add('hidden');
+    $('authScreen').classList.remove('hidden');
+    showRecoveryMode();
+  }
+
   const {data,error}=await db.auth.getSession();
-  if(error){authMessage('Помилка авторизації: '+error.message);return;}
+  if(error){
+    authMessage('Помилка авторизації: '+error.message);
+    return;
+  }
+
+  // Recovery-посилання не повинно відкривати звичайний екран застосунку.
+  if(recoveryFlowActive){
+    if(!data.session){
+      authMessage('Посилання для відновлення пароля недійсне або застаріло. Запроси нове.');
+    }
+    return;
+  }
+
   if(data.session)await loadProfile(data.session.user);
-  if(window.location.hash.includes('type=recovery'))showRecoveryMode();
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY')showRecoveryMode();
+  if(event==='PASSWORD_RECOVERY'){
+    recoveryFlowActive=true;
+    $('appScreen').classList.add('hidden');
+    $('authScreen').classList.remove('hidden');
+    showRecoveryMode();
+    return;
+  }
+
   if(event==='SIGNED_OUT'){
-    currentUser=null;currentProfile=null;
+    currentUser=null;
+    currentProfile=null;
     $('appScreen').classList.add('hidden');
     $('authScreen').classList.remove('hidden');
   }
@@ -958,7 +999,3 @@ applyThemeFromStorage();
 
 </body>
 </html>
-
-
-
-
