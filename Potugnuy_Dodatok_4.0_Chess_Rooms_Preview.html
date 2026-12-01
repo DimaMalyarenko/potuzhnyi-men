@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potugnuy Dodatok 4.0 — Winter Update</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#080808;--panel:#141414;--panel2:#202020;
+  --green:#ffffff;--green2:#eeeeee;--text:#f5f5f5;
+  --muted:#a1a1a1;--border:#303030;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#101010;border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:22px;flex-shrink:0}
+.brand{font-size:21px;font-weight:900;letter-spacing:1.1px;color:#fff;padding:4px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.nav{display:grid;gap:8px}
+.nav button{background:transparent;color:var(--muted);border:0;padding:13px;border-radius:12px;text-align:left}
+.nav button:hover,.nav button.active{background:#292929;color:#fff}
+.nav button.active{box-shadow:inset 3px 0 #fff}
+.side-bottom{margin-top:auto}
+.main{flex:1;min-width:0;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.topbar h1{font-size:25px;margin:0}
+.user-chip{background:var(--panel);border:1px solid var(--border);padding:10px 14px;border-radius:30px;color:var(--muted)}
+.content{max-width:1100px;margin:auto}
+.hero{background:linear-gradient(120deg,#242424,#111111);border:1px solid #393939;border-radius:22px;padding:30px;margin-bottom:20px}
+.hero h2{font-size:30px;margin:0 0 10px}
+.hero p{color:#d0d0d0;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:21px}
+.card h3{margin:0 0 10px}
+.card p{color:var(--muted);line-height:1.5}
+.action{background:#f2f2f2;color:#101010;border:0;border-radius:11px;padding:12px 17px;font-weight:bold}
+.action:hover{background:#cfcfcf;color:#000}
+.action:disabled{opacity:.6;cursor:wait}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:12px 17px}
+.danger{background:#555;color:white;border:0;border-radius:11px;padding:12px 17px}
+input{width:100%;padding:13px;border-radius:10px;background:#0b0b0b;border:1px solid var(--border);color:white;margin:7px 0 13px;outline:none}
+input:focus{border-color:#fff}
+label{font-size:13px;color:var(--muted)}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--border);padding:28px;border-radius:22px}
+.auth-card h1{color:#fff;margin-top:0}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.avatar{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:#292929;font-size:44px;margin-bottom:15px;overflow:hidden;border:2px solid #fff}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.stat{font-size:27px;color:#fff;font-weight:bold}
+.notice{padding:12px;border-radius:10px;background:#242424;color:#dedede;margin:12px 0;white-space:pre-wrap;line-height:1.5}
+.page{display:none}
+.page.active{display:block}
+.footer-note{font-size:12px;color:var(--muted);margin-top:20px}
+.text-button{display:block;width:100%;margin-top:13px;background:transparent;border:0;color:#fff;padding:9px;font-size:14px}
+.text-button:hover{text-decoration:underline}
+.avatar-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.avatar-status{font-size:13px;color:var(--muted);margin-top:8px}
+.user-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.user-info{min-width:180px;flex:1}
+.user-info strong{display:block;margin-bottom:5px}
+.user-actions{display:flex;gap:8px;flex-wrap:wrap}
+.user-status{font-size:12px;color:var(--muted)}
+.small-button{padding:9px 12px;font-size:13px}
+@media(max-width:760px){
+  .layout{display:block}
+  .sidebar{width:100%;padding:13px;gap:10px;border-right:0;border-bottom:1px solid var(--border)}
+  .brand{font-size:19px}
+  .nav{display:flex;overflow-x:auto;gap:5px}
+  .nav button{white-space:nowrap;padding:11px}
+  .side-bottom{display:none}
+  .main{padding:18px 13px}
+  .topbar h1{font-size:21px}
+  .grid{grid-template-columns:1fr}
+  .hero{padding:23px}
+  .hero h2{font-size:25px}
+}
+
+/* WINTER UPDATE 4.0: loading screens and seasonal controls */
+.page-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(5,12,24,.96);color:#f4f8ff;padding:24px;opacity:1;transition:opacity .22s ease}
+.page-loader.hidden{display:none!important}
+.page-loader-card{width:min(440px,100%);text-align:center;padding:34px 26px;border:1px solid #294767;border-radius:24px;background:linear-gradient(145deg,#142b45,#091522);box-shadow:0 18px 70px #0008}
+.page-loader-title{font-size:28px;font-weight:800;margin-bottom:12px}
+.page-loader-spinner{width:34px;height:34px;border:3px solid #42617e;border-top-color:#b9e2ff;border-radius:50%;margin:0 auto 14px;animation:pdSpin .8s linear infinite}
+.page-loader-sub{color:#c5d9ed;margin-bottom:18px}
+.page-loader-tip{font-size:13px;line-height:1.5;color:#dcecff;background:#ffffff12;border-radius:12px;padding:12px}
+@keyframes pdSpin{to{transform:rotate(360deg)}}
+.snow-layer{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.snowflake{position:absolute;top:-24px;color:#dff2ff;text-shadow:0 0 8px #b8e4ff;animation:pdSnow linear infinite;user-select:none}
+@keyframes pdSnow{to{transform:translate3d(28px,110vh,0) rotate(360deg)}}
+.winter-note{border:1px solid #365575;background:linear-gradient(120deg,#102a42,#172b40);border-radius:14px;padding:14px;color:#eaf5ff;margin-top:14px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0}
+.settings-row p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.toggle-switch{width:54px;height:30px;border:0;border-radius:30px;background:#596273;padding:3px;flex-shrink:0}
+.toggle-switch::after{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s}
+.toggle-switch[aria-checked="true"]{background:#2879b9}
+.toggle-switch[aria-checked="true"]::after{transform:translateX(24px)}
+.game-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game-tile{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px}
+.game-tile .game-emoji{font-size:32px;margin-bottom:8px}
+.game-tile p{color:var(--muted);line-height:1.45}
+@media(max-width:650px){.game-hub-grid{grid-template-columns:1fr}}
+
+
+/* Multiplayer chess room interface */
+.chess-lobby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.chess-room-card{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}
+.chess-room-code{font-size:30px;font-weight:900;letter-spacing:5px;text-align:center;padding:14px;background:var(--input-bg);border:1px dashed var(--border);border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+.chess-status{padding:11px 13px;border-radius:10px;background:var(--notice-bg);border:1px solid var(--border);line-height:1.45;margin-top:12px}
+.chess-actions{display:flex;gap:9px;flex-wrap:wrap}
+.chess-actions>*{flex:1;min-width:135px}
+@media(max-width:650px){.chess-lobby{grid-template-columns:1fr}.chess-room-code{font-size:25px}}
+
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <h1>POTUGNUY DODATOK</h1>
+    <p class="muted">Твоя платформа. Твої можливості.</p>
+    <div id="authNotice" class="notice hidden"></div>
+    <h2 id="authTitle">Вхід до акаунта</h2>
+
+    <div id="registerFields" class="hidden">
+      <label for="nameInput">Ім'я</label>
+      <input id="nameInput" placeholder="Як тебе звати?">
+      <label for="usernameInput">Унікальний логін</label>
+      <input id="usernameInput" placeholder="Наприклад, potuzhnyi">
+    </div>
+
+    <div id="emailGroup">
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" placeholder="name@example.com">
+    </div>
+
+    <div id="passwordGroup">
+      <label id="passwordLabel" for="passwordInput">Пароль</label>
+      <input id="passwordInput" type="password" placeholder="Твій пароль">
+    </div>
+
+    <div id="confirmPasswordGroup" class="hidden">
+      <label for="confirmPasswordInput">Повтори новий пароль</label>
+      <input id="confirmPasswordInput" type="password" placeholder="Повтори пароль">
+    </div>
+
+    <button class="action" style="width:100%" id="authSubmit" onclick="submitAuth()">Увійти</button>
+    <button class="text-button" id="forgotButton" onclick="showForgotMode()">Забули пароль?</button>
+    <button class="secondary" style="width:100%;margin-top:9px" id="authSwitch" onclick="toggleAuth()">Створити акаунт</button>
+    <p class="footer-note">Вхід і реєстрація захищені Supabase Auth.</p>
+  </div>
+</div>
+
+<div id="appScreen" class="layout hidden">
+  <aside class="sidebar">
+    <div class="brand">POTUGNUY DODATOK<small>VERSION 4.0 · WINTER UPDATE</small></div>
+    <nav class="nav">
+      <button class="active" data-page="home" onclick="go('home',this)">⌂ Головна</button>
+      <button data-page="profile" onclick="go('profile',this)">👤 Профіль</button>
+      <button data-page="messages" onclick="go('messages',this)">✉️ Повідомлення</button>
+      <button data-page="communities" onclick="go('communities',this)">👥 Спільноти</button>
+      <button data-page="games" onclick="go('games',this)">🎮 Ігри</button>
+      <button data-page="admin" id="adminNav" class="hidden" onclick="go('admin',this)">🛡️ Адмінпанель</button>
+      <button data-page="settings" onclick="go('settings',this)">⚙️ Налаштування</button>
+    </nav>
+    <div class="side-bottom muted">Potugnuy Dodatok © 2026</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Головна</h1>
+      <div class="user-chip" id="topUser">Користувач</div>
+    </div>
+
+    <div class="content">
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <h2>Ласкаво просимо до Потужного Додатку! ⚡</h2>
+          <p>Місце для спілкування, нових знайомств, спільнот та цікавих ігор.</p>
+          <button class="action" onclick="go('profile',document.querySelector('[data-page=profile]'))">Мій профіль</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>♟️ Шахи онлайн</h3>
+            <p>Готуються матчі з друзями та випадковими суперниками.</p>
+            <button class="secondary" onclick="go('chess',document.querySelector('[data-page=chess]'))">Відкрити шахи</button>
+          </div>
+          <div class="card">
+            <h3>👥 Спільноти</h3>
+            <p>Тут з'являться тематичні спільноти та обговорення.</p>
+            <button class="secondary" onclick="go('communities',document.querySelector('[data-page=communities]'))">До спільнот</button>
+          </div>
+          <div class="card">
+            <h3>✉️ Повідомлення</h3>
+            <p>Особисте спілкування між користувачами платформи.</p>
+            <button class="secondary" onclick="go('messages',document.querySelector('[data-page=messages]'))">Відкрити</button>
+          </div>
+          <div class="card">
+            <h3>📈 Мій прогрес</h3>
+            <p id="homeLevel">Рівень: 1 · XP: 0</p>
+            <div class="stat">💚</div>
+            <p>Розвивай свій профіль!</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="card">
+          <h2>Мій профіль</h2>
+          <div class="avatar" id="avatarView">😎</div>
+          <div class="avatar-actions">
+            <button class="action" id="avatarButton" onclick="chooseAvatar()">📸 Змінити фото</button>
+            <button class="secondary" id="removeAvatarButton" onclick="removeAvatar()">Видалити фото</button>
+          </div>
+          <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="uploadAvatar(event)">
+          <div id="avatarStatus" class="avatar-status">JPG, PNG або WEBP. Максимум 5 МБ.</div>
+          <h3 id="profileName">Користувач</h3>
+          <p class="muted" id="profileUsername">@username</p>
+          <p id="profileRole" style="color:#fff;font-weight:bold"></p>
+          <p id="profileTitle" class="muted"></p>
+          <p id="profileProgress">Рівень: 1 · XP: 0</p>
+          <button class="action" type="button" onclick="openGameProfile()">🎮 Ігровий профіль</button>
+          <div id="gameProfilePanel" class="card hidden" style="margin-top:14px">
+            <h3>🏆 Ігровий профіль</h3>
+            <div class="grid">
+              <div><div class="stat" id="gpWins">0</div><p class="muted">Перемоги</p></div>
+              <div><div class="stat" id="gpLosses">0</div><p class="muted">Поразки</p></div>
+              <div><div class="stat" id="gpGames">0</div><p class="muted">Зіграно ігор</p></div>
+              <div><div class="stat" id="gpBest">0</div><p class="muted">Найкращий результат</p></div>
+            </div>
+            <p class="muted">Статистика одиночних зимових ігор зберігається на цьому пристрої.</p>
+          </div>
+          <hr style="border-color:var(--border);margin:22px 0">
+          <label for="newName">Змінити ім'я</label>
+          <input id="newName" placeholder="Нове ім'я">
+          <button class="action" onclick="saveProfile()">Зберегти ім'я</button>
+          <p class="footer-note">Зміни зберігаються у твоєму профілі.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-messages">
+        <div class="card">
+          <h2>✉️ Повідомлення</h2>
+          <p>Особисті чати будуть підключені на наступному етапі.</p>
+          <div class="notice">Розділ підготовлений. Повідомлення поки не надсилаються.</div>
+        </div>
+      </section>
+
+      <section class="page" id="page-communities">
+        <div class="card">
+          <h2>👥 Спільноти</h2>
+          <p>Тут будуть групи за інтересами, публікації та учасники.</p>
+          <div class="notice">Розділ підготовлений. Спільноти поки не створюються.</div>
+        </div>
+      </section>
+
+      <section class="page" id="page-chess">
+        <div class="hero">
+          <h2>♟️ Шахи онлайн</h2>
+          <p>Цей розділ готується до запуску.</p>
+        </div>
+        <div class="notice">🚧 Шахи онлайн — у розробці. Незабаром тут можна буде грати з друзями та іншими користувачами.
+
+Поки що матчі недоступні.</div>
+      </section>
+
+      <section class="page" id="page-games">
+        <div class="hero">
+          <h2>🎮 Ігри</h2>
+          <p>Обирай гру: відпочивай наодинці або змагайся з друзями.</p>
+        </div>
+        <div class="game-hub-grid">
+          <div class="game-tile"><div class="game-emoji">♟️</div><h3>Шахи</h3><p>Перенесений розділ шахів. Онлайн-матчі готуються.</p><button class="secondary" type="button" onclick="showChessLobby()">Відкрити шахи</button></div>
+          <div class="game-tile"><div class="game-emoji">❄️</div><h3>Зимова пам’ять</h3><p>Знаходь однакові зимові картки. Одиночний режим.</p><button class="action" type="button" onclick="startWinterMemory()">Грати</button></div>
+          <div class="game-tile"><div class="game-emoji">🎄</div><h3>Новорічна вікторина</h3><p>Перевір свої знання про зиму та свята.</p><button class="action" type="button" onclick="startWinterQuiz()">Почати</button></div>
+          <div class="game-tile"><div class="game-emoji">⛄</div><h3>Сніжковий двобій</h3><p>Гра з друзями та суперниками готується до запуску.</p><button class="secondary" type="button" onclick="showGameNotice('friends')">Детальніше</button></div>
+        </div>
+        <div id="winterGameArea" class="card" style="margin-top:16px"><h3>❄️ Зимові ігри</h3><p class="muted">Обери гру вище, щоб почати.</p></div>
+        <div class="winter-note">🏆 Ігрові досягнення та винагороди Потужниками будуть підключені після налаштування захищеної серверної логіки Supabase.</div>
+      </section>
+
+      <section class="page" id="page-admin">
+        <div class="hero">
+          <h2>🛡️ Адмінпанель</h2>
+          <p>Центр керування платформою «Potugnuy Dodatok»</p>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>👥 Користувачі</h3>
+            <div class="stat" id="adminUserCount">—</div>
+            <p>Зареєстровано на платформі</p>
+            <button class="action" onclick="loadAdminUsers()">🔄 Оновити список</button>
+          </div>
+
+          <div class="card" id="ownerControls">
+            <h3>👑 Налаштування власника</h3>
+            <label for="ownerLevel">Мій рівень</label>
+            <input id="ownerLevel" type="number" min="1" max="1000" placeholder="Наприклад, 10">
+            <label for="ownerTitle">Моє звання</label>
+            <input id="ownerTitle" maxlength="40" placeholder="Наприклад, Засновник">
+            <button class="action" onclick="saveOwnerSettings()">Зберегти зміни</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>📋 Список користувачів</h3>
+          <div id="adminNotice" class="notice">Натисни «Оновити список».</div>
+          <div id="adminUsers"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="card" style="margin-bottom:18px">
+          <h2 data-i18n="languageTitle">🌐 Мова додатку</h2>
+          <p data-i18n="languageDescription">Обери мову інтерфейсу. Вибір зберігається на цьому пристрої.</p>
+          <label for="languageSelect" data-i18n="languageLabel">Мова</label>
+          <select id="languageSelect" class="theme-select" onchange="changeLanguage(this.value)">
+            <option value="uk">🇺🇦 Українська</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="pl">🇵🇱 Polski</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="ru">🇷🇺 Русский</option>
+          </select>
+          <div id="languageNotice" class="notice" aria-live="polite" data-i18n="languageNotice">Мову можна змінити будь-коли.</div>
+        </div>
+        <div class="card">
+          <h2>🎨 Оформлення додатку</h2>
+          <p>Обери готову тему або створи власний колір фону. Зміни застосовуються до всього інтерфейсу й автоматично зберігаються на цьому пристрої.</p>
+          <label for="themeSelect">Готові теми</label>
+          <select id="themeSelect" class="theme-select" onchange="selectTheme(this.value)">
+            <option value="dark">🌑 Класична темна</option>
+            <option value="light">☀️ Світла</option>
+            <option value="ocean">🌊 Океан</option>
+            <option value="purple">💜 Фіолетова</option>
+            <option value="forest">🌲 Лісова</option>
+            <option value="sunset">🌅 Захід сонця</option>
+          </select>
+          <div class="theme-preview-grid" id="themePreviewGrid">
+            <button type="button" class="theme-preview" data-theme="dark" onclick="selectTheme('dark')"><span class="theme-dot" style="background:#090b10"></span>Темна</button>
+            <button type="button" class="theme-preview" data-theme="light" onclick="selectTheme('light')"><span class="theme-dot" style="background:#eef1f5"></span>Світла</button>
+            <button type="button" class="theme-preview" data-theme="ocean" onclick="selectTheme('ocean')"><span class="theme-dot" style="background:#071c2b"></span>Океан</button>
+            <button type="button" class="theme-preview" data-theme="purple" onclick="selectTheme('purple')"><span class="theme-dot" style="background:#1b1029"></span>Фіолетова</button>
+            <button type="button" class="theme-preview" data-theme="forest" onclick="selectTheme('forest')"><span class="theme-dot" style="background:#102219"></span>Лісова</button>
+            <button type="button" class="theme-preview" data-theme="sunset" onclick="selectTheme('sunset')"><span class="theme-dot" style="background:#2a1712"></span>Захід сонця</button>
+          </div>
+          <hr style="border-color:var(--border);margin:22px 0">
+          <h3>🖌️ Власний колір фону</h3>
+          <p class="muted">Вибери будь-який HEX-колір — інші елементи підлаштуються автоматично.</p>
+          <div class="custom-color-row">
+            <input type="color" id="customBgColor" value="#080808" aria-label="Вибрати колір фону" oninput="previewCustomTheme(this.value)">
+            <input type="text" id="customBgHex" value="#080808" maxlength="7" placeholder="#080808" aria-label="HEX-код кольору" oninput="previewCustomHex(this.value)">
+          </div>
+          <button class="action" type="button" onclick="saveCustomTheme()">Застосувати власний колір</button>
+          <button class="secondary" type="button" onclick="resetTheme()" style="margin-left:8px">Скинути до стандартної</button>
+          <div id="themeNotice" class="notice" aria-live="polite">Тема зберігається автоматично у браузері.</div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h2>🎄 Новорічне оформлення</h2>
+          <div class="settings-row"><div><strong>Святкові прикраси</strong><p>Вимкни сезонні ефекти, залишивши стандартний вигляд додатку.</p></div><button id="winterDecorToggle" class="toggle-switch" type="button" role="switch" aria-checked="true" aria-label="Новорічне оформлення" onclick="toggleWinterDecor()"></button></div>
+          <div id="winterDecorNotice" class="notice">Новорічне оформлення увімкнено.</div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h2>🔄 Зміна версії додатку</h2>
+          <p class="muted">Перемикання між версіями додатку.</p>
+          <div class="notice">🚧 Функція в розробці.</div>
+          <button class="secondary" type="button" disabled>Змінити версію</button>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h2>📰 Оновлення та новини</h2>
+          <p><strong>Potugnuy Dodatok 4.0 — Winter Update</strong></p>
+          <ul><li>Новий розділ «Ігри».</li><li>Зимові мініігри.</li><li>Екрани завантаження з підказками.</li><li>Ігровий профіль.</li><li>Налаштування святкового оформлення.</li></ul>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h2>⚙️ Акаунт</h2>
+          <p>Акаунт: <span id="settingsEmail"></span></p>
+          <button class="danger" onclick="logout()">Вийти з акаунта</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://lupqgkhhwlxzyneueyxe.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QlgXUa7U6SiePbj4TByxYA_0ptHhDr4';
+const APP_URL = 'https://dimamalyarenko.github.io/potuzhnyi-men/';
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let registering=false;
+let forgotMode=false;
+let recoveryMode=false;
+let currentUser=null;
+let currentProfile=null;
+let adminUsersLoading=false;
+
+const $ = id => document.getElementById(id);
+
+function authMessage(text){
+  $('authNotice').textContent=text;
+  $('authNotice').classList.remove('hidden');
+}
+function clearAuthMessage(){
+  $('authNotice').textContent='';
+  $('authNotice').classList.add('hidden');
+}
+function resetAuthView(){
+  registering=false;forgotMode=false;recoveryMode=false;
+  $('registerFields').classList.add('hidden');
+  $('emailGroup').classList.remove('hidden');
+  $('passwordGroup').classList.remove('hidden');
+  $('confirmPasswordGroup').classList.add('hidden');
+  $('forgotButton').classList.remove('hidden');
+  $('authSwitch').classList.remove('hidden');
+  $('passwordLabel').textContent='Пароль';
+  $('passwordInput').placeholder='Твій пароль';
+  $('passwordInput').value='';
+  $('confirmPasswordInput').value='';
+}
+function toggleAuth(){
+  resetAuthView();registering=true;
+  $('authTitle').textContent='Створення акаунта';
+  $('authSubmit').textContent='Зареєструватися';
+  $('authSwitch').textContent='У мене вже є акаунт';
+  $('registerFields').classList.remove('hidden');
+  $('forgotButton').classList.add('hidden');
+  clearAuthMessage();
+}
+function showLoginMode(){
+  resetAuthView();
+  $('authTitle').textContent='Вхід до акаунта';
+  $('authSubmit').textContent='Увійти';
+  $('authSwitch').textContent='Створити акаунт';
+  clearAuthMessage();
+}
+function showForgotMode(){
+  resetAuthView();forgotMode=true;
+  $('authTitle').textContent='Відновлення пароля';
+  $('authSubmit').textContent='Надіслати лист';
+  $('authSwitch').textContent='Повернутися до входу';
+  $('passwordGroup').classList.add('hidden');
+  $('registerFields').classList.add('hidden');
+  $('forgotButton').classList.add('hidden');
+  clearAuthMessage();
+}
+function showRecoveryMode(){
+  resetAuthView();recoveryMode=true;
+  $('authTitle').textContent='Створення нового пароля';
+  $('authSubmit').textContent='Зберегти новий пароль';
+  $('passwordLabel').textContent='Новий пароль';
+  $('passwordInput').placeholder='Введи новий пароль';
+  $('emailGroup').classList.add('hidden');
+  $('registerFields').classList.add('hidden');
+  $('confirmPasswordGroup').classList.remove('hidden');
+  $('forgotButton').classList.add('hidden');
+  $('authSwitch').classList.add('hidden');
+  clearAuthMessage();
+}
+
+async function submitAuth(){
+  const email=$('emailInput').value.trim();
+  const password=$('passwordInput').value;
+  const button=$('authSubmit');
+  if(button.disabled)return;
+  button.disabled=true;
+
+  try{
+    if(forgotMode){
+      if(!email){authMessage('Введи свою електронну пошту.');return;}
+      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:APP_URL+'?flow=recovery'});
+      if(error)throw error;
+      authMessage('Якщо для цієї адреси існує акаунт, ми надіслали лист із посиланням для відновлення пароля. Перевір пошту та папку «Спам».');
+      return;
+    }
+
+    if(recoveryMode){
+      const confirmPassword=$('confirmPasswordInput').value;
+      if(password.length<6){authMessage('Новий пароль має містити щонайменше 6 символів.');return;}
+      if(password!==confirmPassword){authMessage('Паролі не збігаються. Перевір їх ще раз.');return;}
+      const {error:updateError}=await db.auth.updateUser({password});
+      if(updateError)throw updateError;
+
+      // Після зміни пароля завершуємо recovery-сесію та повертаємо до входу.
+      const {error:signOutError}=await db.auth.signOut();
+      if(signOutError)console.warn('Не вдалося завершити recovery-сесію:',signOutError.message);
+
+      currentUser=null;
+      currentProfile=null;
+      recoveryMode=false;
+      recoveryFlowActive=false;
+      window.history.replaceState({},document.title,APP_URL);
+      $('appScreen').classList.add('hidden');
+      $('authScreen').classList.remove('hidden');
+      showLoginMode();
+      authMessage('✅ Пароль успішно змінено! Тепер увійди з новим паролем.');
+      return;
+    }
+
+    if(!email||!password){authMessage('Введи email і пароль.');return;}
+    if(password.length<6){authMessage('Пароль має містити щонайменше 6 символів.');return;}
+
+    if(registering){
+      const name=$('nameInput').value.trim();
+      const username=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();
+      if(!name||!username){authMessage("Заповни ім'я та логін.");return;}
+      if(!/^[a-z0-9_]{3,24}$/.test(username)){
+        authMessage('Логін: 3–24 символи, латинські літери, цифри та _.');return;
+      }
+      const {data,error}=await db.auth.signUp({
+        email,
+        password,
+        options:{
+          emailRedirectTo:APP_URL,
+          data:{display_name:name,username}
+        }
+      });
+      if(error)throw error;
+      if(data.session)await loadProfile(data.user);
+      else authMessage('Акаунт створено! Перевір пошту та підтверди email, якщо підтвердження увімкнене.');
+    }else{
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      await loadProfile(data.user);
+    }
+  }catch(error){
+    authMessage('Помилка: '+error.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+async function loadProfile(user){
+  currentUser=user;
+  const {data,error}=await db.from('profiles')
+    .select('id,display_name,username,avatar_url,role,xp,level,title,is_banned')
+    .eq('id',user.id).single();
+
+  if(error){
+    authMessage('Не вдалося завантажити профіль: '+error.message);
+    return;
+  }
+
+  if(data.is_banned && data.role!=='owner'){
+    await db.auth.signOut();
+    currentUser=null;currentProfile=null;
+    authMessage('Цей акаунт заблоковано. Якщо вважаєш це помилкою, звернися до адміністрації.');
+    return;
+  }
+
+  currentProfile=data;
+  $('authScreen').classList.add('hidden');
+  $('appScreen').classList.remove('hidden');
+  $('profileName').textContent=data.display_name||'Користувач';
+  $('profileUsername').textContent=data.username?'@'+data.username:'';
+  $('newName').value=data.display_name||'';
+
+  $('profileRole').textContent=
+    data.role==='owner'?'👑 Власник':
+    data.role==='admin'?'🛡️ Адміністратор':'Користувач';
+  $('profileTitle').textContent=data.title||'';
+
+  const progress='Рівень: '+(data.level||1)+' · XP: '+(data.xp||0);
+  $('profileProgress').textContent=progress;
+  $('homeLevel').textContent=progress;
+  $('topUser').textContent=data.display_name||'Користувач';
+  $('settingsEmail').textContent=user.email||'';
+
+  renderAvatar(data.avatar_url);
+  $('adminNav').classList.toggle('hidden',!['owner','admin'].includes(data.role));
+  $('removeAvatarButton').classList.toggle('hidden',!data.avatar_url);
+  $('avatarStatus').textContent='JPG, PNG або WEBP. Максимум 5 МБ.';
+
+  $('ownerControls').classList.toggle('hidden',data.role!=='owner');
+  $('ownerLevel').value=data.level||1;
+  $('ownerTitle').value=data.title||'';
+
+  go('home',document.querySelector('[data-page=home]'));
+}
+
+function renderAvatar(url){
+  const avatar=$('avatarView');
+  avatar.replaceChildren();
+  if(url&&url.startsWith('https://')){
+    const img=document.createElement('img');
+    img.src=url;img.alt='Аватар';
+    img.onerror=()=>{avatar.textContent='😎';};
+    avatar.appendChild(img);
+  }else avatar.textContent='😎';
+}
+
+function chooseAvatar(){
+  if(!currentUser){alert('Спочатку увійди в акаунт.');return;}
+  $('avatarFile').click();
+}
+
+async function uploadAvatar(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const button=$('avatarButton');
+  const status=$('avatarStatus');
+  try{
+    if(!currentUser)throw new Error('Потрібно увійти в акаунт.');
+    const allowedTypes=['image/jpeg','image/png','image/webp'];
+    if(!allowedTypes.includes(file.type))throw new Error('Обери зображення JPG, PNG або WEBP.');
+    if(file.size>5*1024*1024)throw new Error('Фото завелике. Максимальний розмір — 5 МБ.');
+    button.disabled=true;
+    status.textContent='Завантажуємо фотографію...';
+    const extension={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+    const filePath=currentUser.id+'/avatar-'+Date.now()+'.'+extension;
+    const {error:uploadError}=await db.storage.from('avatars').upload(filePath,file,{
+      cacheControl:'3600',upsert:false,contentType:file.type
+    });
+    if(uploadError)throw uploadError;
+    const {data:publicData}=db.storage.from('avatars').getPublicUrl(filePath);
+    const avatarUrl=publicData.publicUrl;
+    const {error:updateError}=await db.from('profiles').update({avatar_url:avatarUrl}).eq('id',currentUser.id);
+    if(updateError)throw updateError;
+    currentProfile.avatar_url=avatarUrl;
+    renderAvatar(avatarUrl);
+    $('removeAvatarButton').classList.remove('hidden');
+    status.textContent='✅ Фотографію успішно оновлено!';
+  }catch(error){
+    status.textContent='Помилка: '+error.message;
+  }finally{
+    button.disabled=false;
+    event.target.value='';
+  }
+}
+
+async function removeAvatar(){
+  if(!currentUser||!currentProfile?.avatar_url)return;
+  if(!confirm('Точно хочеш видалити свою фотографію?'))return;
+  const button=$('removeAvatarButton');
+  button.disabled=true;
+  try{
+    const {error}=await db.from('profiles').update({avatar_url:null}).eq('id',currentUser.id);
+    if(error)throw error;
+    currentProfile.avatar_url=null;
+    renderAvatar(null);
+    button.classList.add('hidden');
+    $('avatarStatus').textContent='Фотографію видалено з профілю.';
+  }catch(error){
+    $('avatarStatus').textContent='Помилка: '+error.message;
+  }finally{button.disabled=false;}
+}
+
+async function saveProfile(){
+  if(!currentUser)return;
+  const name=$('newName').value.trim();
+  if(!name){alert("Ім'я не може бути порожнім.");return;}
+  const {error}=await db.from('profiles').update({display_name:name}).eq('id',currentUser.id);
+  if(error){alert('Помилка збереження: '+error.message);return;}
+  await loadProfile(currentUser);
+  alert('Ім’я збережено!');
+}
+
+async function saveOwnerSettings(){
+  if(currentProfile?.role!=='owner'){alert('Ця дія доступна лише власнику.');return;}
+  const level=Number($('ownerLevel').value);
+  const title=$('ownerTitle').value.trim();
+  if(!Number.isInteger(level)||level<1||level>1000){
+    alert('Рівень має бути цілим числом від 1 до 1000.');return;
+  }
+  if(title.length>40){alert('Звання має містити не більше 40 символів.');return;}
+
+  const button=$('ownerControls').querySelector('button');
+  button.disabled=true;
+  try{
+    const {error}=await db.rpc('owner_update_my_title_level',{
+      p_level:level,p_title:title||null
+    });
+    if(error)throw error;
+    await loadProfile(currentUser);
+    alert('✅ Рівень і звання оновлено!');
+  }catch(error){
+    alert('Не вдалося зберегти: '+error.message);
+  }finally{button.disabled=false;}
+}
+
+async function loadAdminUsers(){
+  if(!currentProfile||!['owner','admin'].includes(currentProfile.role)){
+    $('adminNotice').textContent='Немає доступу до адмінпанелі.';
+    return;
+  }
+  if(adminUsersLoading)return;
+  adminUsersLoading=true;
+  $('adminNotice').textContent='Завантажуємо користувачів...';
+  $('adminUsers').replaceChildren();
+
+  try{
+    const {data,error}=await db.rpc('admin_list_users');
+    if(error)throw error;
+    const users=data||[];
+    $('adminUserCount').textContent=users.length;
+    $('adminNotice').textContent=users.length
+      ?'Список користувачів завантажено.'
+      :'Користувачів поки немає.';
+
+    const container=$('adminUsers');
+    users.forEach(user=>{
+      const row=document.createElement('div');
+      row.className='user-row';
+
+      const info=document.createElement('div');
+      info.className='user-info';
+
+      const name=document.createElement('strong');
+      name.textContent=user.display_name||'Без імені';
+
+      const username=document.createElement('div');
+      username.className='user-status';
+      username.textContent=user.username?'@'+user.username:'Без логіна';
+
+      const role=document.createElement('div');
+      role.className='user-status';
+      role.textContent=
+        user.role==='owner'?'👑 Власник':
+        user.role==='admin'?'🛡️ Адміністратор':'Користувач';
+
+      const level=document.createElement('div');
+      level.className='user-status';
+      level.textContent='Рівень '+(user.level||1)+' · XP '+(user.xp||0)+(user.title?' · '+user.title:'');
+
+      const status=document.createElement('div');
+      status.className='user-status';
+      status.textContent=user.is_banned?'🔴 Заблокований':'🟢 Активний';
+
+      info.append(name,username,role,level,status);
+      row.appendChild(info);
+
+      if(currentProfile.role==='owner' && user.role!=='owner' && user.id!==currentUser.id){
+        const actions=document.createElement('div');
+        actions.className='user-actions';
+        const button=document.createElement('button');
+        button.className=user.is_banned?'action small-button':'danger small-button';
+        button.textContent=user.is_banned?'Розблокувати':'Заблокувати';
+        button.addEventListener('click',()=>manageUser(user.id,user.is_banned?'unban':'ban',button));
+        actions.appendChild(button);
+        row.appendChild(actions);
+      }
+
+      container.appendChild(row);
+    });
+  }catch(error){
+    $('adminNotice').textContent='Помилка завантаження: '+error.message;
+  }finally{
+    adminUsersLoading=false;
+  }
+}
+
+async function manageUser(userId,action,button){
+  if(currentProfile?.role!=='owner'){
+    alert('Керувати блокуванням може лише власник.');
+    return;
+  }
+  const question=action==='ban'
+    ?'Заблокувати цього користувача?'
+    :'Розблокувати цього користувача?';
+  if(!confirm(question))return;
+
+  button.disabled=true;
+  try{
+    const {data,error}=await db.functions.invoke('admin-manage-user6',{
+      body:{user_id:userId,action}
+    });
+    if(error){
+      let message=error.message;
+      try{
+        if(error.context){
+          const details=await error.context.json();
+          message=details.error||message;
+        }
+      }catch(_){}
+      throw new Error(message);
+    }
+    if(data?.error)throw new Error(data.error);
+    alert(data?.message||'Дію виконано.');
+    await loadAdminUsers();
+  }catch(error){
+    alert('Помилка: '+error.message);
+    button.disabled=false;
+  }
+}
+
+function go(page,button){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(button)button.classList.add('active');
+
+  const titles={
+    home:'Головна',profile:'Мій профіль',messages:'Повідомлення',
+    communities:'Спільноти',chess:'Шахи онлайн',admin:'Адмінпанель',
+    settings:'Налаштування'
+  };
+  $('pageTitle').textContent=titles[page]||'Потужний Додаток';
+
+  if(page==='admin')loadAdminUsers();
+}
+
+async function logout(){
+  const {error}=await db.auth.signOut();
+  if(error){alert('Не вдалося вийти: '+error.message);return;}
+  currentUser=null;currentProfile=null;
+  $('appScreen').classList.add('hidden');
+  $('authScreen').classList.remove('hidden');
+  showLoginMode();
+}
+
+let recoveryFlowActive=false;
+
+function isRecoveryUrl(){
+  const params=new URLSearchParams(window.location.search);
+  return params.get('flow')==='recovery' ||
+    params.get('type')==='recovery' ||
+    window.location.hash.includes('type=recovery');
+}
+
+async function startApp(){
+  // Перевіряємо recovery-посилання ДО звичайного входу в застосунок.
+  recoveryFlowActive=isRecoveryUrl();
+  if(recoveryFlowActive){
+    $('appScreen').classList.add('hidden');
+    $('authScreen').classList.remove('hidden');
+    showRecoveryMode();
+  }
+
+  const {data,error}=await db.auth.getSession();
+  if(error){
+    authMessage('Помилка авторизації: '+error.message);
+    return;
+  }
+
+  // Recovery-посилання не повинно відкривати звичайний екран застосунку.
+  if(recoveryFlowActive){
+    if(!data.session){
+      authMessage('Посилання для відновлення пароля недійсне або застаріло. Запроси нове.');
+    }
+    return;
+  }
+
+  if(data.session)await loadProfile(data.session.user);
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){
+    recoveryFlowActive=true;
+    $('appScreen').classList.add('hidden');
+    $('authScreen').classList.remove('hidden');
+    showRecoveryMode();
+    return;
+  }
+
+  if(event==='SIGNED_OUT'){
+    currentUser=null;
+    currentProfile=null;
+    $('appScreen').classList.add('hidden');
+    $('authScreen').classList.remove('hidden');
+  }
+});
+
+startApp();
+</script>
+<style>
+/* Потужний Додаток 3.0 — додаткові компоненти */
+.form-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form-row>*{flex:1;min-width:130px}
+.inline-input{margin:7px 0 0}
+.item-list{display:grid;gap:10px;margin-top:14px}
+.item-card{background:#1b1b1b;border:1px solid #363636;border-radius:14px;padding:14px}
+.item-card p{margin:7px 0;color:var(--muted);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.item-head strong{font-size:15px}
+.item-emoji{font-size:30px;min-width:38px;text-align:center}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.item-actions button{padding:9px 12px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.balance-card{background:linear-gradient(120deg,#292929,#111);border:1px solid #444;border-radius:18px;padding:20px}
+.balance-number{font-size:34px;font-weight:800;margin:8px 0}
+.pill{display:inline-block;background:#303030;color:#ddd;padding:5px 9px;border-radius:30px;font-size:12px}
+.chat-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:14px}
+.chat-panel{background:#101010;border:1px solid var(--border);border-radius:14px;padding:13px;min-width:0}
+.chat-messages{height:330px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}
+.message-bubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#292929;align-self:flex-start;overflow-wrap:anywhere}
+.message-bubble.mine{background:#e8e8e8;color:#111;align-self:flex-end}
+.message-bubble small{display:block;opacity:.65;font-size:10px;margin-top:5px}
+.empty-state{color:var(--muted);padding:18px;text-align:center;border:1px dashed #444;border-radius:12px}
+.user-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #333}
+.user-result:last-child{border-bottom:0}
+.user-result small{display:block;color:var(--muted);margin-top:3px}
+.gift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
+.gift-card{text-align:center;background:#1b1b1b;border:1px solid #383838;border-radius:15px;padding:16px}
+.gift-card .item-emoji{font-size:38px}
+.gift-card h3{margin:8px 0 5px}
+.gift-card p{font-size:13px}
+@media(max-width:760px){.two-col,.chat-layout{grid-template-columns:1fr}.chat-messages{height:280px}.form-row>*{min-width:100%}}
+
+/* Глобальні кольори тем */
+.sidebar{background:var(--sidebar-bg)!important}
+.nav button:hover,.nav button.active{background:var(--hover-bg)!important;color:var(--text)!important}
+.nav button.active{box-shadow:inset 3px 0 var(--accent)!important}
+.brand,.auth-card h1{color:var(--text)!important}
+.hero{background:linear-gradient(120deg,var(--hero-a),var(--hero-b))!important;border-color:var(--border)!important}
+.hero p{color:var(--muted)!important}
+.action{background:var(--accent)!important;color:var(--accent-text)!important}
+.action:hover{filter:brightness(1.08)}
+.secondary{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--border)!important}
+.danger{background:var(--danger-bg)!important;color:#fff!important}
+input,textarea,select,.inline-input{background:var(--input-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
+.notice,.empty-state{background:var(--notice-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+.avatar{background:var(--panel2)!important;border-color:var(--accent)!important}
+.stat{color:var(--accent)!important}
+.user-chip,.card,.auth-card,.item-card,.gift-card,.balance-card{background:var(--panel)!important;border-color:var(--border)!important;color:var(--text)!important}
+.pill{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--border)!important}
+.message-bubble{background:var(--panel2)!important;color:var(--text)!important}
+.message-bubble.mine{background:var(--accent)!important;color:var(--accent-text)!important}
+.theme-select{margin-top:7px}
+.theme-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.theme-preview{display:flex;align-items:center;gap:9px;padding:12px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:11px;text-align:left}
+.theme-preview.selected{outline:2px solid var(--accent);border-color:var(--accent)}
+.theme-dot{width:22px;height:22px;border-radius:50%;border:1px solid #888;flex-shrink:0}
+.custom-color-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}
+.custom-color-row input[type=color]{height:48px;padding:4px;cursor:pointer}
+.custom-color-row input[type=text]{text-transform:uppercase}
+@media(max-width:520px){.theme-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.custom-color-row{grid-template-columns:60px minmax(0,1fr)}}
+</style>
+
+<script>
+(function(){
+'use strict';
+const $id = id => document.getElementById(id);
+const esc = value => String(value ?? '');
+const money = value => Number(value || 0).toLocaleString('uk-UA');
+const dateText = value => value ? new Date(value).toLocaleString(({uk:'uk-UA',en:'en-GB',pl:'pl-PL',de:'de-DE',es:'es-ES',ru:'ru-RU'}[currentLanguage]||'uk-UA'),{dateStyle:'short',timeStyle:'short'}) : '';
+const make = (tag,cls,txt) => {const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+const state={wallet:0,gifts:[],users:[],activeChat:null,activeCommunity:null,communities:[],transactions:[]};
+const oldGo=window.go;
+const oldLoadProfile=window.loadProfile;
+
+function notice(id,msg,isError=false){const n=$id(id);if(!n)return;n.textContent=msg;n.style.borderColor=isError?'#8d4545':'';}
+function empty(parent,msg){parent.replaceChildren(make('div','empty-state',msg));}
+function button(text,fn,cls='secondary'){const b=make('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
+function field(id,placeholder,type='text'){const i=make('input');i.id=id;i.placeholder=placeholder;i.type=type;i.className='inline-input';return i;}
+function requireUser(){if(!currentUser){alert('Спочатку увійди в акаунт.');return false;}return true;}
+
+function installMarkup(){
+  const nav=document.querySelector('.nav');
+  if(nav&&!$id('giftsNav'))nav.insertBefore(Object.assign(make('button','','🎁 Подарунки'),{id:'giftsNav',onclick:()=>window.go('gifts',document.getElementById('giftsNav'))}),$id('adminNav'));
+  if(nav&&!$id('rewardsNav'))nav.insertBefore(Object.assign(make('button','','⚡ Гаманець'),{id:'rewardsNav',onclick:()=>window.go('rewards',document.getElementById('rewardsNav'))}),$id('adminNav'));
+  const home=$id('page-home');
+  if(home&&!$id('walletHome')){
+    const wallet=make('div','balance-card');wallet.id='walletHome';
+    wallet.append(make('div','pill','ТВІЙ БАЛАНС'),make('div','balance-number','⚡ 0'),make('p','muted','Potuzhny — внутрішня валюта платформи.'),button('Відкрити гаманець',()=>window.go('rewards',null),'action'));
+    home.insertBefore(wallet,home.children[1]||null);
+  }
+  const profile=$id('page-profile');
+  if(profile&&!$id('profileGifts')){
+    const block=make('div','card');block.id='profileGifts';block.style.marginTop='18px';
+    block.append(make('h2','','🎁 Мої подарунки'),make('p','muted','Подарунки, які тобі надіслали інші користувачі.'),make('div','gift-grid',''));
+    block.lastChild.id='receivedGifts';profile.appendChild(block);
+  }
+  const oldMessages=$id('page-messages');
+  if(oldMessages){oldMessages.replaceChildren();oldMessages.append(buildMessagesPage());}
+  const oldCommunities=$id('page-communities');
+  if(oldCommunities){oldCommunities.replaceChildren();oldCommunities.append(buildCommunitiesPage());}
+  if(!$id('page-gifts')){
+    const p=make('section','page');p.id='page-gifts';p.append(buildGiftsPage());$id('page-settings').parentNode.insertBefore(p,$id('page-settings'));
+  }
+  if(!$id('page-rewards')){
+    const p=make('section','page');p.id='page-rewards';p.append(buildRewardsPage());$id('page-settings').parentNode.insertBefore(p,$id('page-settings'));
+  }
+  const admin=$id('page-admin');
+  if(admin&&!$id('adminGrantCard')){
+    const card=make('div','card');card.id='adminGrantCard';card.style.marginTop='18px';
+    card.append(make('h3','','⚡ Видати Potuzhny'),make('p','muted','Видача валюти користувачу через захищену серверну функцію.'));
+    const uidSearch=field('grantUserSearch','Знайти користувача за ім’ям або логіном');
+    const uidResults=make('div','item-list');uidResults.id='grantUserResults';
+    uidSearch.addEventListener('input',debounce(()=>{
+      $id('grantUserId').value='';
+      searchUsers(uidSearch.value,'grantUserResults',u=>{
+        $id('grantUserId').value=u.id;
+        uidSearch.value=(u.username?'@'+u.username+' — ':'')+(u.display_name||'Користувач');
+        uidResults.replaceChildren(make('div','muted','Користувача обрано.'));
+      });
+    },350));
+    const uid=field('grantUserId','UUID обраного користувача');
+    const amount=field('grantAmount','Кількість Potuzhny','number');amount.min='1';amount.max='10000';
+    const reason=field('grantReason','Причина нагороди');
+    card.append(uidSearch,uidResults,uid,amount,reason,button('Видати валюту',grantCurrency,'action'),make('div','notice',''));card.lastChild.id='grantNotice';admin.append(card);
+  }
+}
+
+function buildMessagesPage(){
+ const wrap=make('div');
+ const head=make('div','hero');head.append(make('h2','','✉️ Особисті повідомлення'),make('p','','Знаходь користувачів і спілкуйся приватно.'));wrap.append(head);
+ const searchCard=make('div','card');searchCard.append(make('h3','','Знайти користувача'));
+ const search=field('messageSearch','Введи ім’я або логін');const results=make('div','item-list');results.id='messageSearchResults';
+ search.addEventListener('input',debounce(()=>searchUsers(search.value,'messageSearchResults',startChat),350));
+ searchCard.append(search,results);wrap.append(searchCard);
+ const layout=make('div','chat-layout');layout.style.marginTop='16px';
+ const contacts=make('div','chat-panel');contacts.append(make('h3','','Чати'),button('Оновити',loadConversations));const list=make('div','item-list');list.id='conversationList';contacts.append(list);
+ const chat=make('div','chat-panel');chat.append(make('div','item-head'));chat.lastChild.append(make('h3','','Повідомлення'),make('span','pill','Оберіть чат'));
+ const chatTitle=make('div','muted','Вибери користувача зі списку або знайди нового.');chatTitle.id='activeChatTitle';
+ const msgs=make('div','chat-messages');msgs.id='chatMessages';empty(msgs,'Повідомлень поки немає.');
+ const compose=make('div','form-row');const input=field('messageInput','Напиши повідомлення...');const send=button('Надіслати',sendMessage,'action');compose.append(input,send);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+ chat.append(chatTitle,msgs,compose);layout.append(contacts,chat);wrap.append(layout);return wrap;
+}
+function buildCommunitiesPage(){
+ const wrap=make('div');const hero=make('div','hero');hero.append(make('h2','','👥 Спільноти'),make('p','','Створюй власні спільноти, долучайся до інших та спілкуйся.'));wrap.append(hero);
+ const create=make('div','card');create.append(make('h3','','Створити спільноту'));
+ const name=field('communityName','Назва спільноти');const desc=make('textarea');desc.id='communityDescription';desc.placeholder='Короткий опис';desc.rows=3;desc.style.cssText='width:100%;padding:13px;border-radius:10px;background:#0b0b0b;border:1px solid var(--border);color:white;margin:7px 0 13px;font:inherit';
+ create.append(name,desc,button('Створити',createCommunity,'action'));wrap.append(create);
+ const grid=make('div','two-col');grid.style.marginTop='16px';const list=make('div','card');list.append(make('div','item-head'));list.lastChild.append(make('h3','','Усі спільноти'),button('Оновити',loadCommunities));const items=make('div','item-list');items.id='communityList';list.append(items);
+ const detail=make('div','card');detail.id='communityDetail';detail.append(make('h3','','Обери спільноту'),make('div','empty-state','Тут з’являться дописи та обговорення.'));
+ grid.append(list,detail);wrap.append(grid);return wrap;
+}
+function buildGiftsPage(){const wrap=make('div');const hero=make('div','hero');hero.append(make('h2','','🎁 Магазин подарунків'),make('p','','Обери подарунок і надішли його іншому користувачу.'));wrap.append(hero);
+ const form=make('div','card');form.append(make('h3','','Кому подаруємо?'));const recipient=field('giftRecipient','UUID обраного отримувача');const search=field('giftUserSearch','Знайти користувача за ім’ям або логіном');const results=make('div','item-list');results.id='giftUserResults';search.addEventListener('input',debounce(()=>{recipient.value='';searchUsers(search.value,'giftUserResults',u=>{recipient.value=u.id;search.value=(u.username?'@'+u.username+' — ':'')+(u.display_name||'Користувач');results.replaceChildren(make('div','muted','Отримувача обрано.'));});},350));
+ const msg=field('giftMessage','Побажання до подарунка');form.append(search,results,recipient,msg);wrap.append(form);
+ const store=make('div','card');store.style.marginTop='16px';store.append(make('h3','','Доступні подарунки'));const grid=make('div','gift-grid');grid.id='giftStore';store.append(grid);wrap.append(store);return wrap;}
+function buildRewardsPage(){const wrap=make('div');const hero=make('div','hero');hero.append(make('h2','','⚡ Гаманець Potuzhny'),make('p','','Збирай внутрішню валюту та використовуй її для подарунків.'));wrap.append(hero);
+ const bal=make('div','balance-card');bal.id='walletBalance';bal.append(make('div','pill','ПОТОЧНИЙ БАЛАНС'),make('div','balance-number','⚡ 0'),make('p','muted','Баланс оновлюється автоматично.'));wrap.append(bal);
+ const daily=make('div','card');daily.style.marginTop='16px';daily.append(make('h3','','🎁 Щоденний бонус'),make('p','muted','Забирай 10 Potuzhny один раз на день.'),button('Отримати +10 Potuzhny',claimBonus,'action'),make('div','notice',''));daily.lastChild.id='bonusNotice';wrap.append(daily);
+ const tx=make('div','card');tx.style.marginTop='16px';tx.append(make('h3','','Історія операцій'));const list=make('div','item-list');list.id='transactionList';tx.append(list);wrap.append(tx);return wrap;}
+function debounce(fn,ms){let timer;return (...args)=>{clearTimeout(timer);timer=setTimeout(()=>fn(...args),ms);};}
+
+async function refreshWallet(){if(!currentUser)return;try{const {data,error}=await db.from('potuzhny_wallets').select('balance').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;state.wallet=Number(data?.balance||0);
+ const home=$id('walletHome');if(home)home.querySelector('.balance-number').textContent='⚡ '+money(state.wallet);
+ const balance=$id('walletBalance');if(balance)balance.querySelector('.balance-number').textContent='⚡ '+money(state.wallet);
+ }catch(e){console.error('Wallet:',e);notice('bonusNotice','Не вдалося завантажити баланс: '+e.message,true);}}
+async function loadTransactions(){const box=$id('transactionList');if(!box||!currentUser)return;try{const {data,error}=await db.from('potuzhny_transactions').select('amount,reason,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);if(error)throw error;box.replaceChildren();if(!data?.length){empty(box,'Операцій поки немає.');return;}data.forEach(t=>{const c=make('div','item-card');const row=make('div','item-head');row.append(make('strong','',t.reason||'Операція'),make('span','pill',(t.amount>0?'+':'')+money(t.amount)+' ⚡'));c.append(row,make('p','',dateText(t.created_at)));box.append(c);});}catch(e){empty(box,'Не вдалося завантажити історію: '+e.message);}}
+async function claimBonus(){if(!requireUser())return;const b=$id('page-rewards').querySelector('.action');b.disabled=true;try{const {data,error}=await db.rpc('claim_daily_bonus');if(error)throw error;const msg=typeof data==='string'?JSON.parse(data):data;notice('bonusNotice',msg?.message||msg?.error||'Бонус оброблено.');await refreshWallet();await loadTransactions();}catch(e){notice('bonusNotice','Не вдалося отримати бонус: '+e.message,true);}finally{b.disabled=false;}}
+
+async function searchUsers(query,targetId,onPick){const box=$id(targetId);if(!box||!currentUser)return;const q=String(query||'').trim();if(q.length<2){empty(box,'Введи щонайменше 2 символи для пошуку.');return;}box.replaceChildren(make('div','muted','Шукаємо...'));try{const {data,error}=await db.rpc('search_users',{p_query:q});if(error)throw error;box.replaceChildren();if(!data?.length){empty(box,'Користувачів не знайдено.');return;}data.forEach(u=>{const row=make('div','user-result');const info=make('div');info.append(make('strong','',u.display_name||'Користувач'),make('small','',u.username?'@'+u.username:'Користувач'));row.append(info,button('Обрати',()=>onPick(u)));box.append(row);});}catch(e){empty(box,'Помилка пошуку: '+e.message);}}
+async function startChat(user){state.activeChat=user;const title=$id('activeChatTitle');if(title)title.textContent='Чат із '+(user.display_name||user.username||'користувачем');await loadChat();}
+async function loadConversations(){const box=$id('conversationList');if(!box||!currentUser)return;try{const {data,error}=await db.from('private_messages').select('sender_id,recipient_id,content,created_at,read_at').or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`).order('created_at',{ascending:false}).limit(150);if(error)throw error;const latest=new Map();(data||[]).forEach(m=>{const other=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m);});const ids=[...latest.keys()];box.replaceChildren();if(!ids.length){empty(box,'Поки немає чатів. Знайди користувача вище.');return;}const {data:users}=await db.rpc('search_users',{p_query:''});const map=new Map((users||[]).map(u=>[u.id,u]));ids.forEach(id=>{const m=latest.get(id),u=map.get(id);const row=make('div','user-result');const inf=make('div');inf.append(make('strong','',u?.display_name||'Користувач'),make('small','',(m.content||'').slice(0,60)));row.append(inf,button('Відкрити',()=>startChat(u||{id,display_name:'Користувач'})));box.append(row);});}catch(e){empty(box,'Помилка завантаження чатів: '+e.message);}}
+async function loadChat(){const box=$id('chatMessages');if(!box||!state.activeChat||!currentUser)return;try{const id=state.activeChat.id;const {data,error}=await db.from('private_messages').select('*').or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${currentUser.id})`).order('created_at',{ascending:true}).limit(200);if(error)throw error;box.replaceChildren();if(!data?.length){empty(box,'Напиши перше повідомлення!');return;}for(const m of data){const mine=m.sender_id===currentUser.id;const b=make('div','message-bubble'+(mine?' mine':''));b.append(make('div','',m.content||''),make('small','',dateText(m.created_at)));box.append(b);if(!mine&&!m.read_at)await db.rpc('mark_message_read',{p_message_id:m.id});}box.scrollTop=box.scrollHeight;}catch(e){empty(box,'Помилка завантаження повідомлень: '+e.message);}}
+async function sendMessage(){if(!requireUser()||!state.activeChat)return alert('Спочатку обери користувача для чату.');const input=$id('messageInput');const content=input.value.trim();if(!content)return;if(content.length>4000)return alert('Повідомлення задовге (максимум 4000 символів).');try{const {error}=await db.from('private_messages').insert({sender_id:currentUser.id,recipient_id:state.activeChat.id,content});if(error)throw error;input.value='';await loadChat();await loadConversations();}catch(e){alert('Не вдалося надіслати повідомлення: '+e.message);}}
+
+async function loadCommunities(){const box=$id('communityList');if(!box||!currentUser)return;box.replaceChildren(make('div','muted','Завантажуємо...'));try{const {data,error}=await db.from('communities').select('*').order('created_at',{ascending:false});if(error)throw error;state.communities=data||[];box.replaceChildren();if(!state.communities.length){empty(box,'Спільнот поки немає. Створи першу!');return;}state.communities.forEach(c=>{const card=make('div','item-card');card.append(make('strong','',c.name),make('p','',c.description||'Без опису'),make('span','pill',dateText(c.created_at)));card.append(button('Відкрити',()=>openCommunity(c),'action'));box.append(card);});}catch(e){empty(box,'Помилка завантаження спільнот: '+e.message);}}
+async function createCommunity(){if(!requireUser())return;const name=$id('communityName').value.trim(),description=$id('communityDescription').value.trim();if(name.length<3||name.length>50)return alert('Назва має містити від 3 до 50 символів.');try{const {data,error}=await db.from('communities').insert({name,description,owner_id:currentUser.id}).select().single();if(error)throw error;const join=await db.from('community_members').insert({community_id:data.id,user_id:currentUser.id,role:'member'});if(join.error)console.warn('Спільноту створено, але автоматичне приєднання не вдалося:',join.error.message);$id('communityName').value='';$id('communityDescription').value='';await loadCommunities();await openCommunity(data);}catch(e){alert('Не вдалося створити спільноту: '+e.message);}}
+async function openCommunity(c){state.activeCommunity=c;const box=$id('communityDetail');box.replaceChildren(make('h3','',c.name),make('p','muted',c.description||'Без опису'));const actions=make('div','item-actions');actions.append(button('Приєднатися',()=>joinCommunity(c),'action'),button('Оновити дописи',()=>loadCommunityPosts(c)));box.append(actions);const postArea=make('div','');postArea.style.marginTop='14px';postArea.append(make('h3','','Дописи'));const postInput=make('textarea');postInput.id='communityPostInput';postInput.placeholder='Напиши щось для спільноти...';postInput.rows=3;postInput.style.cssText='width:100%;padding:13px;border-radius:10px;background:#0b0b0b;border:1px solid var(--border);color:white;margin:7px 0 13px;font:inherit';postArea.append(postInput,button('Опублікувати',()=>createPost(c),'action'));const posts=make('div','item-list');posts.id='communityPosts';postArea.append(posts);box.append(postArea);await loadCommunityPosts(c);}
+async function joinCommunity(c){try{const {error}=await db.from('community_members').insert({community_id:c.id,user_id:currentUser.id,role:'member'});if(error&&error.code!=='23505')throw error;alert(error?'Ти вже є учасником цієї спільноти.':'Ти приєднався до спільноти!');}catch(e){alert('Не вдалося приєднатися: '+e.message);}}
+async function createPost(c){if(!requireUser())return;const input=$id('communityPostInput'),content=input.value.trim();if(!content)return;if(content.length>5000)return alert('Дописи мають бути до 5000 символів.');try{const {error}=await db.from('community_posts').insert({community_id:c.id,author_id:currentUser.id,content});if(error)throw error;input.value='';await loadCommunityPosts(c);}catch(e){alert('Не вдалося опублікувати допис: '+e.message);}}
+async function loadCommunityPosts(c){const box=$id('communityPosts');if(!box)return;try{const {data,error}=await db.from('community_posts').select('*').eq('community_id',c.id).order('created_at',{ascending:false}).limit(100);if(error)throw error;box.replaceChildren();if(!data?.length){empty(box,'Дописи ще не додавали.');return;}const {data:users}=await db.rpc('search_users',{p_query:''});const names=new Map((users||[]).map(u=>[u.id,u.display_name]));for(const p of data){const card=make('div','item-card');card.append(make('strong','',(p.author_id===currentUser.id?currentProfile?.display_name:names.get(p.author_id))||'Користувач'),make('p','',p.content),make('small','muted',dateText(p.created_at)));const comments=make('div','item-list');comments.id='comments-'+p.id;card.append(comments);const row=make('div','form-row');const input=field('comment-'+p.id,'Написати коментар...');row.append(input,button('Коментувати',()=>addComment(p,input),'secondary'));card.append(row);box.append(card);await loadComments(p,comments,names);}}catch(e){empty(box,'Помилка завантаження дописів: '+e.message);}}
+async function loadComments(post,box,names){const {data,error}=await db.from('community_comments').select('*').eq('post_id',post.id).order('created_at',{ascending:true});if(error){box.append(make('p','muted','Коментарі недоступні: '+error.message));return;}if(!data?.length){box.append(make('small','muted','Коментарів поки немає.'));return;}data.forEach(c=>{const item=make('div','item-card');item.style.padding='9px';item.append(make('strong','',(c.author_id===currentUser.id?currentProfile?.display_name:names.get(c.author_id))||'Користувач'),make('p','',c.content));box.append(item);});}
+async function addComment(post,input){const content=input.value.trim();if(!content)return;try{const {error}=await db.from('community_comments').insert({post_id:post.id,author_id:currentUser.id,content});if(error)throw error;const box=$id('comments-'+post.id);box.replaceChildren();input.value='';const {data:users}=await db.rpc('search_users',{p_query:''});const names=new Map((users||[]).map(u=>[u.id,u.display_name]));await loadComments(post,box,names);}catch(e){alert('Не вдалося додати коментар: '+e.message);}}
+
+async function loadGiftStore(){const box=$id('giftStore');if(!box||!currentUser)return;try{const {data,error}=await db.from('gifts').select('*').eq('is_active',true).order('price');if(error)throw error;state.gifts=data||[];box.replaceChildren();if(!state.gifts.length){empty(box,'Подарунків поки немає.');return;}state.gifts.forEach(g=>{const card=make('div','gift-card');card.append(make('div','item-emoji',''+(g.emoji||'🎁')),make('h3','',g.name),make('p','',g.description||''),make('span','pill',money(g.price)+' ⚡'),button('Подарувати',()=>sendGift(g),'action'));box.append(card);});}catch(e){empty(box,'Не вдалося завантажити магазин: '+e.message);}}
+async function sendGift(g){if(!requireUser())return;const recipient=$id('giftRecipient').value.trim();if(!recipient)return alert('Знайди отримувача та обери його або введи UUID.');const message=$id('giftMessage').value.trim();try{const {data,error}=await db.rpc('send_gift',{p_recipient_id:recipient,p_gift_id:g.id,p_message:message||null});if(error)throw error;const result=typeof data==='string'?JSON.parse(data):data;if(result?.error)throw new Error(result.error);alert('🎁 Подарунок надіслано!');$id('giftMessage').value='';await refreshWallet();await loadReceivedGifts();}catch(e){alert('Не вдалося надіслати подарунок: '+e.message);}}
+async function loadReceivedGifts(){const box=$id('receivedGifts');if(!box||!currentUser)return;try{const {data,error}=await db.from('sent_gifts').select('id,sender_id,gift_id,message,created_at').eq('recipient_id',currentUser.id).order('created_at',{ascending:false}).limit(100);if(error)throw error;box.replaceChildren();if(!data?.length){empty(box,'Тут поки немає подарунків. Коли хтось надішле тобі подарунок, він з’явиться тут!');return;}const [{data:gifts,error:ge},{data:users,error:ue}]=await Promise.all([db.from('gifts').select('id,name,emoji,description'),db.rpc('search_users',{p_query:''})]);if(ge)throw ge;const giftMap=new Map((gifts||[]).map(g=>[g.id,g]));const userMap=new Map((users||[]).map(u=>[u.id,u]));data.forEach(s=>{const g=giftMap.get(s.gift_id)||{};const u=userMap.get(s.sender_id);const card=make('div','gift-card');card.append(make('div','item-emoji',''+(g.emoji||'🎁')),make('h3','',g.name||'Подарунок'),make('p','',g.description||''),make('p','',s.message?'«'+s.message+'»':''),make('strong','',u?.display_name?'Від: '+u.display_name:'Подарував користувач'),make('p','muted',dateText(s.created_at)));box.append(card);});}catch(e){empty(box,'Не вдалося завантажити подарунки: '+e.message);}}
+async function grantCurrency(){if(currentProfile?.role!=='owner'&&currentProfile?.role!=='admin')return alert('Немає доступу.');const userId=$id('grantUserId').value.trim(),amount=Number($id('grantAmount').value),reason=$id('grantReason').value.trim()||'Нагорода адміністратора';if(!userId||!Number.isInteger(amount)||amount<1||amount>10000)return notice('grantNotice','Перевір UUID та суму (1–10000).',true);try{const {data,error}=await db.rpc('admin_grant_potuzhny',{p_user_id:userId,p_amount:amount,p_reason:reason});if(error)throw error;notice('grantNotice',data?.message||'Валюту видано.');$id('grantAmount').value='';}catch(e){notice('grantNotice','Помилка: '+e.message,true);}}
+
+async function afterLogin(){await refreshWallet();await loadReceivedGifts();await loadGiftStore();}
+window.go=function(page,button){showPageLoader(page);setTimeout(()=>{oldGo(page,button);if(page==='games')$id('pageTitle').textContent='🎮 Ігри';if(page==='gifts')$id('pageTitle').textContent='Подарунки';if(page==='rewards')$id('pageTitle').textContent='Гаманець Potuzhny';if(currentUser){if(page==='home'||page==='rewards')refreshWallet();if(page==='rewards')loadTransactions();if(page==='messages')loadConversations();if(page==='communities')loadCommunities();if(page==='gifts'){refreshWallet();loadGiftStore();}if(page==='profile'){loadReceivedGifts();updateGameProfile();}}setTimeout(hidePageLoader,450);},350);};
+window.loadProfile=async function(user){await oldLoadProfile(user);if(currentUser){await afterLogin();}};
+window.createCommunity=createCommunity;window.loadCommunities=loadCommunities;window.loadConversations=loadConversations;window.sendMessage=sendMessage;window.claimBonus=claimBonus;window.grantCurrency=grantCurrency;
+
+// ===== LANGUAGE SETTINGS (independent from Supabase) =====
+const LANGUAGE_KEY='potugnuy_language_v1';
+const LANGUAGES={uk:'Українська',en:'English',pl:'Polski',de:'Deutsch',es:'Español',ru:'Русский'};
+const I18N={
+'🌐 Мова додатку':{en:'🌐 App language',pl:'🌐 Język aplikacji',de:'🌐 App-Sprache',es:'🌐 Idioma de la aplicación',ru:'🌐 Язык приложения'},
+'Обери мову інтерфейсу. Вибір зберігається на цьому пристрої.':{en:'Choose the interface language. Your choice is saved on this device.',pl:'Wybierz język interfejsu. Wybór zostanie zapisany na tym urządzeniu.',de:'Wähle die Sprache der Benutzeroberfläche. Deine Auswahl wird auf diesem Gerät gespeichert.',es:'Elige el idioma de la interfaz. Tu selección se guarda en este dispositivo.',ru:'Выберите язык интерфейса. Выбор сохраняется на этом устройстве.'},
+'Мова':{en:'Language',pl:'Język',de:'Sprache',es:'Idioma',ru:'Язык'},
+'Мову можна змінити будь-коли.':{en:'You can change the language at any time.',pl:'Język możesz zmienić w dowolnym momencie.',de:'Du kannst die Sprache jederzeit ändern.',es:'Puedes cambiar el idioma en cualquier momento.',ru:'Язык можно изменить в любое время.'},
+'Мову змінено й збережено на цьому пристрої.':{en:'Language changed and saved on this device.',pl:'Język został zmieniony i zapisany na tym urządzeniu.',de:'Sprache geändert und auf diesem Gerät gespeichert.',es:'Idioma cambiado y guardado en este dispositivo.',ru:'Язык изменён и сохранён на этом устройстве.'},
+'Головна':{en:'Home',pl:'Strona główna',de:'Startseite',es:'Inicio',ru:'Главная'},'⌂ Головна':{en:'⌂ Home',pl:'⌂ Główna',de:'⌂ Startseite',es:'⌂ Inicio',ru:'⌂ Главная'},
+'Профіль':{en:'Profile',pl:'Profil',de:'Profil',es:'Perfil',ru:'Профиль'},'👤 Профіль':{en:'👤 Profile',pl:'👤 Profil',de:'👤 Profil',es:'👤 Perfil',ru:'👤 Профиль'},'Мій профіль':{en:'My profile',pl:'Mój profil',de:'Mein Profil',es:'Mi perfil',ru:'Мой профиль'},
+'Повідомлення':{en:'Messages',pl:'Wiadomości',de:'Nachrichten',es:'Mensajes',ru:'Сообщения'},'✉️ Повідомлення':{en:'✉️ Messages',pl:'✉️ Wiadomości',de:'✉️ Nachrichten',es:'✉️ Mensajes',ru:'✉️ Сообщения'},
+'🎮 Ігри':{en:'🎮 Games',pl:'🎮 Gry',de:'🎮 Spiele',es:'🎮 Juegos',ru:'🎮 Игры'},'Ігри':{en:'Games',pl:'Gry',de:'Spiele',es:'Juegos',ru:'Игры'},'Ігровий профіль':{en:'Game profile',pl:'Profil gracza',de:'Spielerprofil',es:'Perfil de juego',ru:'Игровой профиль'},'Зміна версії додатку':{en:'Change app version',pl:'Zmiana wersji aplikacji',de:'App-Version ändern',es:'Cambiar versión de la aplicación',ru:'Изменение версии приложения'},'Функція в розробці.':{en:'Feature in development.',pl:'Funkcja w przygotowaniu.',de:'Funktion in Entwicklung.',es:'Función en desarrollo.',ru:'Функция в разработке.'},'Зимова пам’ять':{en:'Winter Memory',pl:'Zimowa pamięć',de:'Winter-Memory',es:'Memoria invernal',ru:'Зимняя память'},'Новорічна вікторина':{en:'Christmas Quiz',pl:'Świąteczny quiz',de:'Weihnachtsquiz',es:'Concurso navideño',ru:'Новогодняя викторина'} ,'Спільноти':{en:'Communities',pl:'Społeczności',de:'Gemeinschaften',es:'Comunidades',ru:'Сообщества'},'👥 Спільноти':{en:'👥 Communities',pl:'👥 Społeczności',de:'👥 Gemeinschaften',es:'👥 Comunidades',ru:'👥 Сообщества'},
+'Шахи онлайн':{en:'Online chess',pl:'Szachy online',de:'Online-Schach',es:'Ajedrez en línea',ru:'Шахматы онлайн'},'♟️ Шахи онлайн':{en:'♟️ Online chess',pl:'♟️ Szachy online',de:'♟️ Online-Schach',es:'♟️ Ajedrez en línea',ru:'♟️ Шахматы онлайн'},
+'🛡️ Адмінпанель':{en:'🛡️ Admin panel',pl:'🛡️ Panel administratora',de:'🛡️ Adminbereich',es:'🛡️ Panel de administración',ru:'🛡️ Панель администратора'},'Адмінпанель':{en:'Admin panel',pl:'Panel administratora',de:'Adminbereich',es:'Panel de administración',ru:'Панель администратора'},
+'⚙️ Налаштування':{en:'⚙️ Settings',pl:'⚙️ Ustawienia',de:'⚙️ Einstellungen',es:'⚙️ Ajustes',ru:'⚙️ Настройки'},'Налаштування':{en:'Settings',pl:'Ustawienia',de:'Einstellungen',es:'Ajustes',ru:'Настройки'},
+'🎨 Оформлення додатку':{en:'🎨 App appearance',pl:'🎨 Wygląd aplikacji',de:'🎨 App-Design',es:'🎨 Apariencia de la aplicación',ru:'🎨 Оформление приложения'},
+'Обери готову тему або створи власний колір фону. Зміни застосовуються до всього інтерфейсу й автоматично зберігаються на цьому пристрої.':{en:'Choose a preset theme or create your own background color. Changes apply to the whole interface and are saved on this device.',pl:'Wybierz gotowy motyw lub utwórz własny kolor tła. Zmiany dotyczą całego interfejsu i są zapisywane na tym urządzeniu.',de:'Wähle ein voreingestelltes Design oder erstelle eine eigene Hintergrundfarbe. Änderungen gelten für die gesamte Oberfläche und werden auf diesem Gerät gespeichert.',es:'Elige un tema predeterminado o crea tu propio color de fondo. Los cambios se aplican a toda la interfaz y se guardan en este dispositivo.',ru:'Выберите готовую тему или создайте собственный цвет фона. Изменения применяются ко всему интерфейсу и сохраняются на этом устройстве.'},
+'Готові теми':{en:'Preset themes',pl:'Gotowe motywy',de:'Vorlagen',es:'Temas predeterminados',ru:'Готовые темы'},
+'🌑 Класична темна':{en:'🌑 Classic dark',pl:'🌑 Klasyczny ciemny',de:'🌑 Klassisch dunkel',es:'🌑 Oscuro clásico',ru:'🌑 Классическая тёмная'},'☀️ Світла':{en:'☀️ Light',pl:'☀️ Jasny',de:'☀️ Hell',es:'☀️ Claro',ru:'☀️ Светлая'},'🌊 Океан':{en:'🌊 Ocean',pl:'🌊 Ocean',de:'🌊 Ozean',es:'🌊 Océano',ru:'🌊 Океан'},'💜 Фіолетова':{en:'💜 Purple',pl:'💜 Fioletowy',de:'💜 Lila',es:'💜 Morado',ru:'💜 Фиолетовая'},'🌲 Лісова':{en:'🌲 Forest',pl:'🌲 Leśny',de:'🌲 Wald',es:'🌲 Bosque',ru:'🌲 Лесная'},'🌅 Захід сонця':{en:'🌅 Sunset',pl:'🌅 Zachód słońca',de:'🌅 Sonnenuntergang',es:'🌅 Atardecer',ru:'🌅 Закат'},
+'Темна':{en:'Dark',pl:'Ciemny',de:'Dunkel',es:'Oscuro',ru:'Тёмная'},'Світла':{en:'Light',pl:'Jasny',de:'Hell',es:'Claro',ru:'Светлая'},
+'🖌️ Власний колір фону':{en:'🖌️ Custom background color',pl:'🖌️ Własny kolor tła',de:'🖌️ Eigene Hintergrundfarbe',es:'🖌️ Color de fondo personalizado',ru:'🖌️ Собственный цвет фона'},
+'Вибери будь-який HEX-колір — інші елементи підлаштуються автоматично.':{en:'Choose any HEX color — other elements will adapt automatically.',pl:'Wybierz dowolny kolor HEX — pozostałe elementy dopasują się automatycznie.',de:'Wähle einen beliebigen HEX-Farbwert — andere Elemente passen sich automatisch an.',es:'Elige cualquier color HEX: los demás elementos se adaptarán automáticamente.',ru:'Выберите любой HEX-цвет — остальные элементы автоматически подстроятся.'},
+'Застосувати власний колір':{en:'Apply custom color',pl:'Zastosuj własny kolor',de:'Eigene Farbe anwenden',es:'Aplicar color personalizado',ru:'Применить свой цвет'},'Скинути до стандартної':{en:'Reset to default',pl:'Przywróć domyślny',de:'Auf Standard zurücksetzen',es:'Restablecer valores predeterminados',ru:'Сбросить по умолчанию'},
+'Тема зберігається автоматично у браузері.':{en:'The theme is saved automatically in your browser.',pl:'Motyw jest automatycznie zapisywany w przeglądarce.',de:'Das Design wird automatisch im Browser gespeichert.',es:'El tema se guarda automáticamente en el navegador.',ru:'Тема автоматически сохраняется в браузере.'},
+'⚙️ Акаунт':{en:'⚙️ Account',pl:'⚙️ Konto',de:'⚙️ Konto',es:'⚙️ Cuenta',ru:'⚙️ Аккаунт'},'Акаунт:':{en:'Account:',pl:'Konto:',de:'Konto:',es:'Cuenta:',ru:'Аккаунт:'},'Вийти з акаунта':{en:'Log out',pl:'Wyloguj się',de:'Abmelden',es:'Cerrar sesión',ru:'Выйти из аккаунта'},
+'Увійти':{en:'Log in',pl:'Zaloguj się',de:'Anmelden',es:'Iniciar sesión',ru:'Войти'},'Створити акаунт':{en:'Create account',pl:'Utwórz konto',de:'Konto erstellen',es:'Crear cuenta',ru:'Создать аккаунт'},'Забули пароль?':{en:'Forgot password?',pl:'Nie pamiętasz hasła?',de:'Passwort vergessen?',es:'¿Olvidaste tu contraseña?',ru:'Забыли пароль?'},
+'Користувач':{en:'User',pl:'Użytkownik',de:'Benutzer',es:'Usuario',ru:'Пользователь'},'Натисни «Оновити список».':{en:'Click “Refresh list”.',pl:'Kliknij „Odśwież listę”.',de:'Klicke auf „Liste aktualisieren“.',es:'Pulsa «Actualizar lista».',ru:'Нажмите «Обновить список».'},
+'Новачок':{en:'Beginner',pl:'Nowicjusz',de:'Anfänger',es:'Principiante',ru:'Новичок'},'Потужники':{en:'Potuzhny coins',pl:'Potężniki',de:'Potuzhny-Münzen',es:'Monedas Potuzhny',ru:'Потужники'},
+'Подарунки':{en:'Gifts',pl:'Prezenty',de:'Geschenke',es:'Regalos',ru:'Подарки'},'Гаманець Potuzhny':{en:'Potuzhny wallet',pl:'Portfel Potuzhny',de:'Potuzhny-Geldbörse',es:'Cartera Potuzhny',ru:'Кошелёк Potuzhny'},
+'Подарунків поки немає.':{en:'There are no gifts yet.',pl:'Nie ma jeszcze prezentów.',de:'Es gibt noch keine Geschenke.',es:'Todavía no hay regalos.',ru:'Подарков пока нет.'},'Подарувати':{en:'Send a gift',pl:'Podaruj',de:'Verschenken',es:'Regalar',ru:'Подарить'},
+'Написати коментар...':{en:'Write a comment...',pl:'Napisz komentarz...',de:'Kommentar schreiben...',es:'Escribe un comentario...',ru:'Написать комментарий...'},'Коментувати':{en:'Comment',pl:'Skomentuj',de:'Kommentieren',es:'Comentar',ru:'Комментировать'},'Дописи ще не додавали.':{en:'No posts yet.',pl:'Nie dodano jeszcze postów.',de:'Noch keine Beiträge.',es:'Aún no hay publicaciones.',ru:'Публикаций пока нет.'}, 'Коментарів поки немає.':{en:'No comments yet.',pl:'Brak komentarzy.',de:'Noch keine Kommentare.',es:'Aún no hay comentarios.',ru:'Комментариев пока нет.'},
+'Твоя платформа. Твої можливості.':{en:'Your platform. Your possibilities.',pl:'Twoja platforma. Twoje możliwości.',de:'Deine Plattform. Deine Möglichkeiten.',es:'Tu plataforma. Tus posibilidades.',ru:'Твоя платформа. Твои возможности.'},
+'Вхід до акаунта':{en:'Account login',pl:'Logowanie do konta',de:'Kontoanmeldung',es:'Acceso a la cuenta',ru:'Вход в аккаунт'},"Ім\'я":{en:'Name',pl:'Imię',de:'Name',es:'Nombre',ru:'Имя'},'Унікальний логін':{en:'Unique username',pl:'Unikalny login',de:'Eindeutiger Benutzername',es:'Nombre de usuario único',ru:'Уникальный логин'},'Пароль':{en:'Password',pl:'Hasło',de:'Passwort',es:'Contraseña',ru:'Пароль'},'Повтори новий пароль':{en:'Repeat new password',pl:'Powtórz nowe hasło',de:'Neues Passwort wiederholen',es:'Repite la nueva contraseña',ru:'Повторите новый пароль'},'Вхід і реєстрація захищені Supabase Auth.':{en:'Login and registration are secured by Supabase Auth.',pl:'Logowanie i rejestracja są zabezpieczone przez Supabase Auth.',de:'Anmeldung und Registrierung sind durch Supabase Auth geschützt.',es:'El inicio de sesión y el registro están protegidos por Supabase Auth.',ru:'Вход и регистрация защищены Supabase Auth.'},
+'Ласкаво просимо до Потужного Додатку! ⚡':{en:'Welcome to Potugnuy Dodatok! ⚡',pl:'Witamy w Potugnuy Dodatok! ⚡',de:'Willkommen bei Potugnuy Dodatok! ⚡',es:'¡Te damos la bienvenida a Potugnuy Dodatok! ⚡',ru:'Добро пожаловать в Potugnuy Dodatok! ⚡'},'Місце для спілкування, нових знайомств, спільнот та цікавих ігор.':{en:'A place to chat, make new friends, join communities and enjoy games.',pl:'Miejsce do rozmów, nowych znajomości, społeczności i ciekawych gier.',de:'Ein Ort für Gespräche, neue Bekanntschaften, Communities und spannende Spiele.',es:'Un lugar para conversar, conocer gente, unirse a comunidades y disfrutar de juegos.',ru:'Место для общения, новых знакомств, сообществ и интересных игр.'},
+'Готуються матчі з друзями та випадковими суперниками.':{en:'Matches with friends and random opponents are coming soon.',pl:'Mecze ze znajomymi i losowymi przeciwnikami już wkrótce.',de:'Spiele mit Freunden und zufälligen Gegnern kommen bald.',es:'Pronto habrá partidas con amigos y rivales aleatorios.',ru:'Скоро появятся матчи с друзьями и случайными соперниками.'},'Відкрити шахи':{en:'Open chess',pl:'Otwórz szachy',de:'Schach öffnen',es:'Abrir ajedrez',ru:'Открыть шахматы'},'Тут з\'являться тематичні спільноти та обговорення.':{en:'Themed communities and discussions will appear here.',pl:'Pojawią się tu tematyczne społeczności i dyskusje.',de:'Hier erscheinen thematische Communities und Diskussionen.',es:'Aquí aparecerán comunidades temáticas y debates.',ru:'Здесь появятся тематические сообщества и обсуждения.'},'До спільнот':{en:'Go to communities',pl:'Przejdź do społeczności',de:'Zu den Communities',es:'Ir a comunidades',ru:'К сообществам'},'Особисте спілкування між користувачами платформи.':{en:'Private communication between platform users.',pl:'Prywatna komunikacja między użytkownikami platformy.',de:'Private Kommunikation zwischen Plattformnutzern.',es:'Comunicación privada entre usuarios de la plataforma.',ru:'Личное общение между пользователями платформы.'},'Відкрити':{en:'Open',pl:'Otwórz',de:'Öffnen',es:'Abrir',ru:'Открыть'},
+'📈 Мій прогрес':{en:'📈 My progress',pl:'📈 Mój postęp',de:'📈 Mein Fortschritt',es:'📈 Mi progreso',ru:'📈 Мой прогресс'},'Рівень: 1 · XP: 0':{en:'Level: 1 · XP: 0',pl:'Poziom: 1 · XP: 0',de:'Level: 1 · XP: 0',es:'Nivel: 1 · XP: 0',ru:'Уровень: 1 · XP: 0'},'Розвивай свій профіль!':{en:'Grow your profile!',pl:'Rozwijaj swój profil!',de:'Entwickle dein Profil weiter!',es:'¡Desarrolla tu perfil!',ru:'Развивай свой профиль!'},'📸 Змінити фото':{en:'📸 Change photo',pl:'📸 Zmień zdjęcie',de:'📸 Foto ändern',es:'📸 Cambiar foto',ru:'📸 Изменить фото'},'Видалити фото':{en:'Delete photo',pl:'Usuń zdjęcie',de:'Foto löschen',es:'Eliminar foto',ru:'Удалить фото'},'JPG, PNG або WEBP. Максимум 5 МБ.':{en:'JPG, PNG or WEBP. Maximum 5 MB.',pl:'JPG, PNG lub WEBP. Maksymalnie 5 MB.',de:'JPG, PNG oder WEBP. Maximal 5 MB.',es:'JPG, PNG o WEBP. Máximo 5 MB.',ru:'JPG, PNG или WEBP. Максимум 5 МБ.'},"Змінити ім'я":{en:'Change name',pl:'Zmień imię',de:'Namen ändern',es:'Cambiar nombre',ru:'Изменить имя'},"Зберегти ім'я":{en:'Save name',pl:'Zapisz imię',de:'Namen speichern',es:'Guardar nombre',ru:'Сохранить имя'},'Зміни зберігаються у твоєму профілі.':{en:'Changes are saved to your profile.',pl:'Zmiany są zapisywane w Twoim profilu.',de:'Änderungen werden in deinem Profil gespeichert.',es:'Los cambios se guardan en tu perfil.',ru:'Изменения сохраняются в твоём профиле.'},
+'Особисті чати будуть підключені на наступному етапі.':{en:'Private chats will be connected in a later stage.',pl:'Prywatne czaty zostaną dodane na kolejnym etapie.',de:'Private Chats werden in einer späteren Phase eingerichtet.',es:'Los chats privados se habilitarán en una etapa posterior.',ru:'Личные чаты будут подключены на следующем этапе.'},'Розділ підготовлений. Повідомлення поки не надсилаються.':{en:'This section is prepared. Messages cannot be sent yet.',pl:'Ta sekcja jest przygotowana. Wiadomości nie są jeszcze wysyłane.',de:'Dieser Bereich ist vorbereitet. Nachrichten können noch nicht gesendet werden.',es:'Esta sección está preparada. Aún no se pueden enviar mensajes.',ru:'Раздел подготовлен. Сообщения пока не отправляются.'},'Тут будуть групи за інтересами, публікації та учасники.':{en:'Groups by interest, posts and members will be here.',pl:'Znajdą się tu grupy zainteresowań, posty i uczestnicy.',de:'Hier findest du Interessengruppen, Beiträge und Mitglieder.',es:'Aquí habrá grupos por intereses, publicaciones y miembros.',ru:'Здесь будут группы по интересам, публикации и участники.'},'Розділ підготовлений. Спільноти поки не створюються.':{en:'This section is prepared. Communities cannot be created yet.',pl:'Ta sekcja jest przygotowana. Nie można jeszcze tworzyć społeczności.',de:'Dieser Bereich ist vorbereitet. Communities können noch nicht erstellt werden.',es:'Esta sección está preparada. Aún no se pueden crear comunidades.',ru:'Раздел подготовлен. Сообщества пока нельзя создавать.'},'Цей розділ готується до запуску.':{en:'This section is being prepared for launch.',pl:'Ta sekcja jest przygotowywana do uruchomienia.',de:'Dieser Bereich wird für den Start vorbereitet.',es:'Esta sección se está preparando para su lanzamiento.',ru:'Этот раздел готовится к запуску.'},'🚧 Шахи онлайн — у розробці. Незабаром тут можна буде грати з друзями та іншими користувачами.\n\nПоки що матчі недоступні.':{en:'🚧 Online chess is under development. Soon you will be able to play with friends and other users here.\n\nMatches are not available yet.',pl:'🚧 Szachy online są w przygotowaniu. Wkrótce będzie można grać ze znajomymi i innymi użytkownikami.\n\nMecze są obecnie niedostępne.',de:'🚧 Online-Schach ist in Entwicklung. Bald kannst du hier mit Freunden und anderen Nutzern spielen.\n\nSpiele sind derzeit nicht verfügbar.',es:'🚧 El ajedrez en línea está en desarrollo. Pronto podrás jugar aquí con amigos y otros usuarios.\n\nLas partidas aún no están disponibles.',ru:'🚧 Шахматы онлайн в разработке. Скоро здесь можно будет играть с друзьями и другими пользователями.\n\nПока матчи недоступны.'},
+'Центр керування платформою «Potugnuy Dodatok»':{en:'Potugnuy Dodatok platform control center',pl:'Centrum zarządzania platformą „Potugnuy Dodatok”',de:'Verwaltungszentrum der Plattform „Potugnuy Dodatok“',es:'Centro de control de la plataforma «Potugnuy Dodatok»',ru:'Центр управления платформой «Potugnuy Dodatok»'},'👥 Користувачі':{en:'👥 Users',pl:'👥 Użytkownicy',de:'👥 Benutzer',es:'👥 Usuarios',ru:'👥 Пользователи'},'Зареєстровано на платформі':{en:'Registered on the platform',pl:'Zarejestrowani na platformie',de:'Auf der Plattform registriert',es:'Registrados en la plataforma',ru:'Зарегистрировано на платформе'},'🔄 Оновити список':{en:'🔄 Refresh list',pl:'🔄 Odśwież listę',de:'🔄 Liste aktualisieren',es:'🔄 Actualizar lista',ru:'🔄 Обновить список'},'👑 Налаштування власника':{en:'👑 Owner settings',pl:'👑 Ustawienia właściciela',de:'👑 Inhabereinstellungen',es:'👑 Ajustes del propietario',ru:'👑 Настройки владельца'},'Мій рівень':{en:'My level',pl:'Mój poziom',de:'Mein Level',es:'Mi nivel',ru:'Мой уровень'},'Моє звання':{en:'My title',pl:'Mój tytuł',de:'Mein Titel',es:'Mi título',ru:'Моё звание'},'Зберегти зміни':{en:'Save changes',pl:'Zapisz zmiany',de:'Änderungen speichern',es:'Guardar cambios',ru:'Сохранить изменения'},'📋 Список користувачів':{en:'📋 User list',pl:'📋 Lista użytkowników',de:'📋 Benutzerliste',es:'📋 Lista de usuarios',ru:'📋 Список пользователей'}
+};
+
+Object.assign(I18N,{
+'♟️ Шахи з друзями':{en:'♟️ Chess with friends',pl:'♟️ Szachy ze znajomymi',de:'♟️ Schach mit Freunden',es:'♟️ Ajedrez con amigos',ru:'♟️ Шахматы с друзьями'},
+'Створи кімнату та запроси друга за кодом або приєднайся до його кімнати.':{en:'Create a room and invite a friend with a code, or join their room.',pl:'Utwórz pokój i zaproś znajomego kodem albo dołącz do jego pokoju.',de:'Erstelle einen Raum und lade einen Freund mit einem Code ein oder tritt seinem Raum bei.',es:'Crea una sala e invita a un amigo con un código, o únete a su sala.',ru:'Создай комнату и пригласи друга по коду или присоединись к его комнате.'},
+'Створити кімнату':{en:'Create room',pl:'Utwórz pokój',de:'Raum erstellen',es:'Crear sala',ru:'Создать комнату'},
+'Приєднатися до кімнати':{en:'Join a room',pl:'Dołącz do pokoju',de:'Raum beitreten',es:'Unirse a una sala',ru:'Присоединиться к комнате'},
+'Введи код кімнати':{en:'Enter room code',pl:'Wpisz kod pokoju',de:'Raumcode eingeben',es:'Introduce el código de la sala',ru:'Введи код комнаты'},
+'Код кімнати':{en:'Room code',pl:'Kod pokoju',de:'Raumcode',es:'Código de la sala',ru:'Код комнаты'},
+'Скопіювати код':{en:'Copy code',pl:'Kopiuj kod',de:'Code kopieren',es:'Copiar código',ru:'Скопировать код'},
+'Очікуємо на другого гравця…':{en:'Waiting for the second player…',pl:'Oczekiwanie na drugiego gracza…',de:'Warte auf den zweiten Spieler…',es:'Esperando al segundo jugador…',ru:'Ожидаем второго игрока…'},
+'Друг приєднався! Кімната готова.':{en:'Your friend has joined! The room is ready.',pl:'Znajomy dołączył! Pokój jest gotowy.',de:'Dein Freund ist beigetreten! Der Raum ist bereit.',es:'¡Tu amigo se ha unido! La sala está lista.',ru:'Друг присоединился! Комната готова.'},
+'Кімнату створено. Надішли код другу.':{en:'Room created. Send the code to your friend.',pl:'Pokój utworzony. Wyślij kod znajomemu.',de:'Raum erstellt. Sende den Code an deinen Freund.',es:'Sala creada. Envía el código a tu amigo.',ru:'Комната создана. Отправь код другу.'},
+'Ти приєднався до кімнати.':{en:'You joined the room.',pl:'Dołączyłeś do pokoju.',de:'Du bist dem Raum beigetreten.',es:'Te has unido a la sala.',ru:'Ты присоединился к комнате.'},
+'Шахова дошка та перевірка ходів будуть підключені наступним етапом.':{en:'The chessboard and move validation will be added in the next stage.',pl:'Szachownica i sprawdzanie ruchów zostaną dodane w kolejnym etapie.',de:'Das Schachbrett und die Zugprüfung werden im nächsten Schritt hinzugefügt.',es:'El tablero y la validación de movimientos se añadirán en la siguiente etapa.',ru:'Шахматная доска и проверка ходов будут добавлены на следующем этапе.'},
+'Спочатку увійди в акаунт.':{en:'Please log in first.',pl:'Najpierw zaloguj się na konto.',de:'Bitte melde dich zuerst an.',es:'Inicia sesión primero.',ru:'Сначала войди в аккаунт.'},
+'Не вдалося створити кімнату: ': {en:'Could not create room: ',pl:'Nie udało się utworzyć pokoju: ',de:'Raum konnte nicht erstellt werden: ',es:'No se pudo crear la sala: ',ru:'Не удалось создать комнату: '},
+'Не вдалося приєднатися: ': {en:'Could not join: ',pl:'Nie udało się dołączyć: ',de:'Beitreten fehlgeschlagen: ',es:'No se pudo unir: ',ru:'Не удалось присоединиться: '},
+'Введи шестизначний код кімнати.':{en:'Enter the six-character room code.',pl:'Wpisz sześci znakowy kod pokoju.',de:'Gib den sechsstelligen Raumcode ein.',es:'Introduce el código de sala de seis caracteres.',ru:'Введи шестизначный код комнаты.'},
+'У кімнаті':{en:'In the room',pl:'W pokoju',de:'Im Raum',es:'En la sala',ru:'В комнате'},
+'Статус: очікування':{en:'Status: waiting',pl:'Status: oczekiwanie',de:'Status: Warten',es:'Estado: esperando',ru:'Статус: ожидание'},
+'Статус: гра готова':{en:'Status: ready to play',pl:'Status: gotowy do gry',de:'Status: spielbereit',es:'Estado: listo para jugar',ru:'Статус: можно играть'},
+'Кімнату оновлено.':{en:'Room updated.',pl:'Pokój został zaktualizowany.',de:'Raum aktualisiert.',es:'Sala actualizada.',ru:'Комната обновлена.'}
+});
+
+let currentLanguage='uk';
+const originalTextNodes=new WeakMap();
+function translateText(value,lang=currentLanguage){const key=value.trim();if(!key||!I18N[key]||!I18N[key][lang])return value;const leading=value.match(/^\s*/)?.[0]||'';const trailing=value.match(/\s*$/)?.[0]||'';return leading+I18N[key][lang]+trailing;}
+function translateNode(node){if(!node||node.nodeType!==Node.TEXT_NODE)return; if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);const original=originalTextNodes.get(node);const translated=translateText(original);if(node.nodeValue!==translated)node.nodeValue=translated;}
+function translateElement(root=document){if(root.nodeType===Node.TEXT_NODE){translateNode(root);return;}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode()))translateNode(n);if(root.querySelectorAll){root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{for(const attr of ['placeholder','title','aria-label']){const v=el.getAttribute(attr);if(v&&I18N[v]?.[currentLanguage]){if(!el.dataset['i18n'+attr])el.dataset['i18n'+attr]=v;el.setAttribute(attr,I18N[el.dataset['i18n'+attr]][currentLanguage]);}}});}}
+function applyLanguage(lang,save=true){if(!LANGUAGES[lang])lang='uk';currentLanguage=lang;document.documentElement.lang=lang;translateElement(document.body);const select=$id('languageSelect');if(select)select.value=lang;if(save){try{localStorage.setItem(LANGUAGE_KEY,lang);}catch(e){}}}
+function changeLanguage(lang){applyLanguage(lang,true);const notice=$id('languageNotice');if(notice){notice.textContent='Мову змінено й збережено на цьому пристрої.';translateElement(notice);}}
+function initLanguage(){let lang='uk';try{const saved=localStorage.getItem(LANGUAGE_KEY);if(LANGUAGES[saved])lang=saved;}catch(e){}applyLanguage(lang,false);const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')translateNode(r.target);for(const n of r.addedNodes||[])translateElement(n);}});observer.observe(document.body,{subtree:true,childList:true,characterData:true});}
+window.changeLanguage=changeLanguage;
+
+const THEME_KEY='potuzhnyi_theme_v1';
+const THEME_PRESETS={
+ dark:{bg:'#080808',panel:'#141414',panel2:'#202020',sidebar:'#101010',text:'#f5f5f5',muted:'#a1a1a1',border:'#303030',accent:'#ffffff',accentText:'#101010',heroA:'#242424',heroB:'#111111',input:'#0b0b0b',notice:'#242424',hover:'#292929',danger:'#555555'},
+ light:{bg:'#eef1f5',panel:'#ffffff',panel2:'#e2e7ee',sidebar:'#ffffff',text:'#202633',muted:'#687386',border:'#cbd3df',accent:'#315fbd',accentText:'#ffffff',heroA:'#dce7fa',heroB:'#f7f9fc',input:'#ffffff',notice:'#e4eaf3',hover:'#e5ebf5',danger:'#b94343'},
+ ocean:{bg:'#071c2b',panel:'#0d2a3d',panel2:'#14394f',sidebar:'#092437',text:'#e8f7ff',muted:'#9bbdce',border:'#24516a',accent:'#36b9d8',accentText:'#06202b',heroA:'#164b66',heroB:'#0b2639',input:'#092234',notice:'#12364b',hover:'#17445b',danger:'#a94350'},
+ purple:{bg:'#160d22',panel:'#241532',panel2:'#342044',sidebar:'#1d102b',text:'#f7edff',muted:'#c0a9d0',border:'#503765',accent:'#c084fc',accentText:'#241032',heroA:'#48265c',heroB:'#21132f',input:'#1b1028',notice:'#352044',hover:'#3a244c',danger:'#a33d64'},
+ forest:{bg:'#0d1b13',panel:'#17291e',panel2:'#223a2b',sidebar:'#102218',text:'#eff9f0',muted:'#a8c2ad',border:'#365542',accent:'#77d69a',accentText:'#102319',heroA:'#28533a',heroB:'#14281c',input:'#102017',notice:'#203a29',hover:'#294632',danger:'#a44747'},
+ sunset:{bg:'#24130f',panel:'#352019',panel2:'#4a2b20',sidebar:'#2c1813',text:'#fff2e9',muted:'#d2aa98',border:'#674334',accent:'#ffad70',accentText:'#3a1d11',heroA:'#713b2b',heroB:'#2b1914',input:'#2b1813',notice:'#492a20',hover:'#583225',danger:'#a84343'}
+};
+function setThemeVars(t){const r=document.documentElement.style;const map={bg:'--bg',panel:'--panel',panel2:'--panel2',sidebar:'--sidebar-bg',text:'--text',muted:'--muted',border:'--border',accent:'--accent',accentText:'--accent-text',heroA:'--hero-a',heroB:'--hero-b',input:'--input-bg',notice:'--notice-bg',hover:'--hover-bg',danger:'--danger-bg'};Object.entries(map).forEach(([k,v])=>r.setProperty(v,t[k]));r.setProperty('--green',t.accent);r.setProperty('--green2',t.accent);}
+function updateThemeControls(mode,hex){const sel=$id('themeSelect'),color=$id('customBgColor'),text=$id('customBgHex');if(sel)sel.value=mode;if(color&&hex)color.value=hex;if(text&&hex)text.value=hex.toUpperCase();document.querySelectorAll('.theme-preview').forEach(b=>b.classList.toggle('selected',b.dataset.theme===mode));}
+function applyThemeFromStorage(){let saved;try{saved=JSON.parse(localStorage.getItem(THEME_KEY)||'null')}catch(e){}if(saved?.mode==='custom'&&/^#[0-9a-fA-F]{6}$/.test(saved.hex||'')){applyCustomTheme(saved.hex,false);return;}const mode=THEME_PRESETS[saved?.mode]?saved.mode:'dark';setThemeVars(THEME_PRESETS[mode]);updateThemeControls(mode,'#080808');}
+function selectTheme(mode){if(!THEME_PRESETS[mode])return;setThemeVars(THEME_PRESETS[mode]);try{localStorage.setItem(THEME_KEY,JSON.stringify({mode}));}catch(e){}updateThemeControls(mode,'#080808');const themeNames={dark:{uk:'Класична темна',en:'Classic dark',pl:'Klasyczny ciemny',de:'Klassisch dunkel',es:'Oscuro clásico',ru:'Классическая тёмная'},light:{uk:'Світла',en:'Light',pl:'Jasny',de:'Hell',es:'Claro',ru:'Светлая'},ocean:{uk:'Океан',en:'Ocean',pl:'Ocean',de:'Ozean',es:'Océano',ru:'Океан'},purple:{uk:'Фіолетова',en:'Purple',pl:'Fioletowy',de:'Lila',es:'Morado',ru:'Фиолетовая'},forest:{uk:'Лісова',en:'Forest',pl:'Leśny',de:'Wald',es:'Bosque',ru:'Лесная'},sunset:{uk:'Захід сонця',en:'Sunset',pl:'Zachód słońca',de:'Sonnenuntergang',es:'Atardecer',ru:'Закат'}};const nm=themeNames[mode]?.[currentLanguage]||themeNames[mode]?.uk||mode;const notices={uk:'Тему «'+nm+'» застосовано й збережено.',en:'The “'+nm+'” theme has been applied and saved.',pl:'Motyw „'+nm+'” został zastosowany i zapisany.',de:'Das Design „'+nm+'“ wurde angewendet und gespeichert.',es:'El tema «'+nm+'» se ha aplicado y guardado.',ru:'Тема «'+nm+'» применена и сохранена.'};notice('themeNotice',notices[currentLanguage]||notices.uk);}
+function applyCustomTheme(hex,save=true){if(!/^#[0-9a-fA-F]{6}$/.test(hex))return false;const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,brightness=(r*299+g*587+b*114)/1000;const light=brightness>155;const base={bg:hex,panel:`color-mix(in srgb, ${hex} 86%, ${light?'black':'white'})`,panel2:`color-mix(in srgb, ${hex} 75%, ${light?'black':'white'})`,sidebar:`color-mix(in srgb, ${hex} 91%, ${light?'black':'white'})`,text:light?'#202633':'#f7f7f7',muted:light?'#596273':'#b9b9b9',border:`color-mix(in srgb, ${hex} 65%, ${light?'black':'white'})`,accent:light?'#315fbd':'#ffffff',accentText:light?'#ffffff':'#151515',heroA:`color-mix(in srgb, ${hex} 70%, ${light?'black':'white'})`,heroB:hex,input:`color-mix(in srgb, ${hex} 92%, ${light?'white':'black'})`,notice:`color-mix(in srgb, ${hex} 78%, ${light?'black':'white'})`,hover:`color-mix(in srgb, ${hex} 68%, ${light?'black':'white'})`,danger:'#7b3e3e'};setThemeVars(base);updateThemeControls('custom',hex);if(save){try{localStorage.setItem(THEME_KEY,JSON.stringify({mode:'custom',hex}));}catch(e){}}return true;}
+function previewCustomTheme(hex){const text=$id('customBgHex');if(text)text.value=hex.toUpperCase();applyCustomTheme(hex,false);}
+function previewCustomHex(hex){if(/^#[0-9a-fA-F]{6}$/.test(hex)){const color=$id('customBgColor');if(color)color.value=hex;applyCustomTheme(hex,false);}}
+function saveCustomTheme(){const hex=($id('customBgHex')?.value||'').trim();if(!applyCustomTheme(hex,true)){notice('themeNotice','Введи коректний HEX-код у форматі #RRGGBB, наприклад #245A8D.',true);return;}notice('themeNotice','Власний колір фону застосовано й збережено!');}
+function resetTheme(){selectTheme('dark');}
+window.selectTheme=selectTheme;window.previewCustomTheme=previewCustomTheme;window.previewCustomHex=previewCustomHex;window.saveCustomTheme=saveCustomTheme;window.resetTheme=resetTheme;
+
+// ===== WINTER UPDATE 4.0 FOUNDATION =====
+const WINTER_DECOR_KEY='potugnuy_winter_decor_v1';
+const GAME_STATS_KEY='potugnuy_winter_game_stats_v1';
+const pageNames={home:'Головна',profile:'Профіль',messages:'Чати',communities:'Спільноти',games:'Ігри',admin:'Адмінпанель',settings:'Налаштування',gifts:'Подарунки',rewards:'Гаманець'};
+const loaderTips=[
+ 'Підказка: адмін-панель доступна лише адміністраторам.',
+ 'Не забувай забирати щоденний бонус у гаманці!',
+ 'Потужники можна використовувати для подарунків.',
+ 'Змінити мову та тему можна в налаштуваннях.',
+ 'Завітай до профілю, щоб переглянути свої досягнення.'
+];
+function installWinterMarkup(){
+ const nav=document.querySelector('.nav');
+ if(nav&&!document.querySelector('[data-page="games"]')){const b=make('button','','🎮 Ігри');b.dataset.page='games';b.onclick=()=>window.go('games',b);const before=$id('adminNav');nav.insertBefore(b,before||null);}
+ const snow=make('div','snow-layer');snow.id='snowLayer';for(let i=0;i<28;i++){const flake=make('span','snowflake','❄');flake.style.left=(Math.random()*100)+'%';flake.style.fontSize=(9+Math.random()*13)+'px';flake.style.opacity=String(.25+Math.random()*.55);flake.style.animationDuration=(9+Math.random()*13)+'s';flake.style.animationDelay=(-Math.random()*18)+'s';snow.append(flake);}document.body.append(snow);
+ const overlay=make('div','page-loader hidden');overlay.id='pageLoader';overlay.innerHTML='<div class="page-loader-card"><div class="page-loader-title" id="loaderTitle">Ігри</div><div class="page-loader-spinner"></div><div class="page-loader-sub">Завантаження...</div><div class="page-loader-tip" id="loaderTip"></div></div>';document.body.append(overlay);
+}
+function showPageLoader(page){const overlay=$id('pageLoader');if(!overlay)return;const lang=currentLanguage||'uk';const titles={uk:pageNames,en:{home:'Home',profile:'Profile',messages:'Chats',communities:'Communities',games:'Games',admin:'Admin panel',settings:'Settings',gifts:'Gifts',rewards:'Wallet'},pl:{home:'Strona główna',profile:'Profil',messages:'Czaty',communities:'Społeczności',games:'Gry',admin:'Panel administratora',settings:'Ustawienia',gifts:'Prezenty',rewards:'Portfel'},de:{home:'Startseite',profile:'Profil',messages:'Chats',communities:'Gemeinschaften',games:'Spiele',admin:'Adminbereich',settings:'Einstellungen',gifts:'Geschenke',rewards:'Geldbörse'},es:{home:'Inicio',profile:'Perfil',messages:'Chats',communities:'Comunidades',games:'Juegos',admin:'Administración',settings:'Ajustes',gifts:'Regalos',rewards:'Cartera'},ru:{home:'Главная',profile:'Профиль',messages:'Чаты',communities:'Сообщества',games:'Игры',admin:'Панель администратора',settings:'Настройки',gifts:'Подарки',rewards:'Кошелёк'}};const tips={uk:loaderTips,en:['Tip: the admin panel is available to administrators only.','Remember to collect your daily wallet bonus!','You can send gifts using Potuzhny coins.','Change the language and theme in Settings.','Visit your profile to see your achievements.'],pl:['Wskazówka: panel administratora jest dostępny tylko dla administratorów.','Pamiętaj o codziennym bonusie!','Potężniki można wykorzystać do wysyłania prezentów.','Zmień język i motyw w ustawieniach.','Sprawdź osiągnięcia w swoim profilu.'],de:['Tipp: Das Admin-Panel ist nur für Administratoren verfügbar.','Vergiss deinen täglichen Bonus nicht!','Mit Potuzhny-Münzen kannst du Geschenke versenden.','Sprache und Design kannst du in den Einstellungen ändern.','Deine Erfolge findest du in deinem Profil.'],es:['Consejo: el panel de administración solo está disponible para administradores.','¡No olvides recoger tu bonificación diaria!','Puedes usar Potuzhny para enviar regalos.','Cambia el idioma y el tema en Ajustes.','Consulta tus logros en tu perfil.'],ru:['Подсказка: панель администратора доступна только администраторам.','Не забывай получать ежедневный бонус!','Потужники можно использовать для подарков.','Язык и тему можно изменить в настройках.','Посмотри свои достижения в профиле.']};$id('loaderTitle').textContent=titles[lang]?.[page]||titles.uk[page]||'Potugnuy Dodatok';const list=tips[lang]||tips.uk;$id('loaderTip').textContent='💡 '+list[Math.floor(Math.random()*list.length)];overlay.classList.remove('hidden');}
+function hidePageLoader(){const overlay=$id('pageLoader');if(overlay)overlay.classList.add('hidden');}
+function getGameStats(){try{return JSON.parse(localStorage.getItem(GAME_STATS_KEY)||'{"wins":0,"losses":0,"games":0,"best":0}')}catch(e){return {wins:0,losses:0,games:0,best:0}}}
+function saveGameResult(score){const s=getGameStats();s.games++;s.wins++;s.best=Math.max(s.best,Number(score)||0);try{localStorage.setItem(GAME_STATS_KEY,JSON.stringify(s))}catch(e){}updateGameProfile();}
+function updateGameProfile(){const s=getGameStats();[['gpWins',s.wins],['gpLosses',s.losses],['gpGames',s.games],['gpBest',s.best]].forEach(([id,v])=>{if($id(id))$id(id).textContent=String(v)});}
+function openGameProfile(){const panel=$id('gameProfilePanel');if(panel){panel.classList.toggle('hidden');updateGameProfile();}}
+let activeChessChannel=null;
+let activeChessRoom=null;
+function chessText(key){return translateText(key,currentLanguage||'uk');}
+function chessStatus(text,isError=false){const n=$id('chessRoomStatus');if(!n)return;n.textContent=text;n.style.borderColor=isError?'#a44':'';}
+function renderChessRoom(room){
+ activeChessRoom=room;const roomId=room.id||room.room_id;const area=$id('winterGameArea');if(!area)return;
+ area.replaceChildren(make('h3','','♟️ '+chessText('У кімнаті')),make('p','muted',chessText('Код кімнати')));
+ const code=make('div','chess-room-code',room.room_code||room.code||'------');area.append(code);
+ const copy=button(chessText('Скопіювати код'),async()=>{try{await navigator.clipboard.writeText(room.room_code||room.code||'');chessStatus(chessText('Код кімнати')+': '+(room.room_code||room.code));}catch(e){chessStatus(room.room_code||room.code,true);}},'secondary');
+ const state=make('div','chess-status',room.black_player_id?chessText('Статус: гра готова'):chessText('Очікуємо на другого гравця…'));
+ const note=make('p','muted',chessText('Шахова дошка та перевірка ходів будуть підключені наступним етапом.'));
+ area.append(copy,state,note);if(room.black_player_id)state.textContent=chessText('Друг приєднався! Кімната готова.');
+ if(activeChessChannel){try{db.removeChannel(activeChessChannel);}catch(e){}}
+ if(roomId){activeChessChannel=db.channel('chess-room-'+roomId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'game_rooms',filter:'id=eq.'+roomId},payload=>{renderChessRoom(payload.new);chessStatus(chessText('Кімнату оновлено.'));}).subscribe();}
+}
+function showChessLobby(){
+ const area=$id('winterGameArea');if(!area)return;
+ area.replaceChildren(make('h3','','♟️ '+chessText('Шахи з друзями')),make('p','muted',chessText('Створи кімнату та запроси друга за кодом або приєднайся до його кімнати.')));
+ const grid=make('div','chess-lobby'),createCard=make('div','chess-room-card'),joinCard=make('div','chess-room-card');
+ createCard.append(make('h3','',chessText('Створити кімнату')),make('p','muted',chessText('Створи кімнату та запроси друга за кодом або приєднайся до його кімнати.')),button(chessText('Створити кімнату'),createChessRoom,'action'));
+ joinCard.append(make('h3','',chessText('Приєднатися до кімнати')));
+ const codeInput=field('chessJoinCode',chessText('Введи код кімнати'));codeInput.maxLength=6;codeInput.autocomplete='off';codeInput.style.textTransform='uppercase';
+ joinCard.append(codeInput,button(chessText('Приєднатися до кімнати'),()=>joinChessRoom(codeInput.value),'secondary'));
+ grid.append(createCard,joinCard);area.append(grid);const status=make('div','chess-status',chessText('Код кімнати')+': —');status.id='chessRoomStatus';area.append(status);
+}
+async function createChessRoom(){
+ if(!currentUser){chessStatus(chessText('Спочатку увійди в акаунт.'),true);return;}
+ const {data,error}=await db.rpc('chess_create_room');if(error){chessStatus(chessText('Не вдалося створити кімнату: ')+error.message,true);return;}
+ renderChessRoom(data);chessStatus(chessText('Кімнату створено. Надішли код другу.'));
+}
+async function joinChessRoom(code){
+ if(!currentUser){chessStatus(chessText('Спочатку увійди в акаунт.'),true);return;}
+ const clean=String(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(clean)){chessStatus(chessText('Введи шестизначний код кімнати.'),true);return;}
+ const {data,error}=await db.rpc('chess_join_room',{p_room_code:clean});if(error){chessStatus(chessText('Не вдалося приєднатися: ')+error.message,true);return;}
+ const {data:room,error:readError}=await db.from('game_rooms').select('*').eq('id',data.room_id).single();if(readError){chessStatus(readError.message,true);return;}
+ renderChessRoom(room);chessStatus(chessText('Ти приєднався до кімнати.'));
+}
+function showGameNotice(which){if(which==='chess'){showChessLobby();return;}const area=$id('winterGameArea');area.replaceChildren(make('h3','','⛄ '+chessText('Гра з друзями')),make('p','muted','Мультиплеєрні кімнати та запрошення друзів потребують окремого підключення до Supabase.'));}
+function startWinterMemory(){const area=$id('winterGameArea');const icons=['🎄','❄️','🎁','⛄','🧤','🛷'];const deck=[...icons,...icons].sort(()=>Math.random()-.5);let first=null,lock=false,matches=0,moves=0;area.replaceChildren(make('h3','','❄️ Зимова пам’ять'));const info=make('p','muted','Знайди всі однакові пари. Ходи: 0');area.append(info);const grid=make('div','game-hub-grid');grid.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';deck.forEach((emoji,i)=>{const b=button('❔',()=>{if(lock||b.dataset.open==='1'||b.dataset.done==='1')return;b.textContent=emoji;b.dataset.open='1';if(!first){first=b;return;}moves++;info.textContent='Знайди всі однакові пари. Ходи: '+moves;if(first.textContent===b.textContent){first.dataset.done='1';b.dataset.done='1';matches++;first=null;if(matches===icons.length){const result=make('div','winter-note','🎉 Перемога! Усі пари знайдено за '+moves+' ходів.');area.append(result);saveGameResult(Math.max(0,100-moves));}}else{lock=true;const prev=first;first=null;setTimeout(()=>{prev.textContent='❔';b.textContent='❔';prev.dataset.open='0';b.dataset.open='0';lock=false;},650);}},'secondary');b.style.fontSize='22px';b.style.minHeight='58px';b.dataset.open='0';b.dataset.done='0';grid.append(b);});area.append(grid);}
+function startWinterQuiz(){const questions=[['Яка пора року настає після осені?',['Зима','Весна','Літо'],0],['Яке свято відзначають 25 грудня в Україні?',['День знань','Різдво','День Конституції'],1],['З чого зазвичай ліплять сніговика?',['Піску','Снігу','Листя'],1],['Який місяць завершує календарний рік?',['Жовтень','Листопад','Грудень'],2]];let index=0,score=0;const area=$id('winterGameArea');function render(){area.replaceChildren(make('h3','','🎄 Новорічна вікторина'));if(index>=questions.length){area.append(make('div','winter-note','Вікторину завершено! Правильних відповідей: '+score+' із '+questions.length+'.'));saveGameResult(score*25);return;}const q=questions[index];area.append(make('p','muted','Запитання '+(index+1)+' із '+questions.length),make('h3','',q[0]));q[1].forEach((answer,i)=>area.append(button(answer,()=>{if(i===q[2])score++;index++;render();},'secondary')));}render();}
+function toggleWinterDecor(){const b=$id('winterDecorToggle');const enabled=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(enabled));try{localStorage.setItem(WINTER_DECOR_KEY,enabled?'on':'off')}catch(e){}const n=$id('winterDecorNotice');if(n)n.textContent=enabled?'Новорічне оформлення увімкнено.':'Новорічні прикраси вимкнено. Стандартний вигляд збережено.';const snow=$id('snowLayer');if(snow)snow.classList.toggle('hidden',!enabled);}
+function initWinterDecor(){let enabled=true;try{enabled=localStorage.getItem(WINTER_DECOR_KEY)!=='off'}catch(e){}const b=$id('winterDecorToggle');if(b)b.setAttribute('aria-checked',String(enabled));const n=$id('winterDecorNotice');if(n)n.textContent=enabled?'Новорічне оформлення увімкнено.':'Новорічні прикраси вимкнено. Стандартний вигляд збережено.';const snow=$id('snowLayer');if(snow)snow.classList.toggle('hidden',!enabled);}
+
+// Expose functions used by inline HTML event handlers.
+window.openGameProfile=openGameProfile;
+window.showGameNotice=showGameNotice;
+window.showChessLobby=showChessLobby;
+window.startWinterMemory=startWinterMemory;
+window.startWinterQuiz=startWinterQuiz;
+window.toggleWinterDecor=toggleWinterDecor;
+
+installMarkup();
+installWinterMarkup();
+initWinterDecor();
+initLanguage();
+applyThemeFromStorage();
+})();
+</script>
+
+</body>
+</html>
